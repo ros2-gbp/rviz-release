@@ -31,21 +31,14 @@
 #ifndef RVIZ_COMMON__MESSAGE_FILTER_DISPLAY_HPP_
 #define RVIZ_COMMON__MESSAGE_FILTER_DISPLAY_HPP_
 
-#include <tf2_ros/message_filter.hpp>
+#include <tf2_ros/message_filter.h>
 #include <memory>
 #include <string>
 
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
 #include <message_filters/subscriber.hpp>
-#include <rclcpp/logging.hpp>
-#include <rclcpp/subscription_options.hpp>
 
-#include "rclcpp/exceptions/exceptions.hpp"
-#include "rclcpp/node.hpp"
-#include "rclcpp/time.hpp"
-
-#include "rviz_common/frame_manager_iface.hpp"
 #include "rviz_common/ros_topic_display.hpp"
 #include "rviz_common/properties/int_property.hpp"
 
@@ -117,31 +110,6 @@ protected:
     resetSubscription();
   }
 
-  rclcpp::SubscriptionOptions createSubscriptionOptions(
-    const rclcpp::Logger & logger, const std::string & topic)
-  {
-    rclcpp::SubscriptionOptions options;
-    options.event_callbacks.incompatible_qos_callback =
-      [this, logger, topic](rclcpp::QOSRequestedIncompatibleQoSInfo & info)
-      {
-        const std::string policy_name =
-          rclcpp::qos_policy_name_from_kind(info.last_policy_kind);
-        RCLCPP_WARN(
-          logger,
-          "New publisher discovered on topic '%s', offering incompatible QoS. "
-          "No messages will be received from it. Last incompatible policy: %s",
-          topic.c_str(), policy_name.c_str());
-        // Use a separate entry so that messages from compatible publishers do not clear it.
-        setStatus(
-          properties::StatusProperty::Error,
-          "Incompatible QoS",
-          QString("Incompatible QoS. No messages will be received from this publisher. "
-            "Last incompatible policy: %1")
-          .arg(QString::fromStdString(policy_name)));
-      };
-    return options;
-  }
-
   virtual void subscribe()
   {
     if (!isEnabled()) {
@@ -156,19 +124,17 @@ protected:
 
     try {
       rclcpp::Node::SharedPtr node = rviz_ros_node_.lock()->get_raw_node();
-      const std::string topic = topic_property_->getTopicStd();
       subscription_ = std::make_shared<message_filters::Subscriber<MessageType>>(
         node,
-        topic,
-        qos_profile,
-        createSubscriptionOptions(node->get_logger(), topic));
+        topic_property_->getTopicStd(),
+        qos_profile);
       subscription_start_time_ = node->now();
       tf_filter_ =
         std::make_shared<tf2_ros::MessageFilter<MessageType, transformation::FrameTransformer>>(
         *context_->getFrameManager()->getTransformer(),
         fixed_frame_.toStdString(),
         static_cast<uint32_t>(message_queue_property_->getInt()),
-        *node);
+        node);
       tf_filter_->connectInput(*subscription_);
       tf_filter_->registerCallback(
         std::bind(
@@ -205,8 +171,6 @@ protected:
   {
     tf_filter_.reset();
     subscription_.reset();
-    // The publishers reported by the old subscription no longer apply.
-    deleteStatus("Incompatible QoS");
   }
 
   void onEnable() override

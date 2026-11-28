@@ -50,14 +50,10 @@
 
 #include <message_filters/cache.hpp>
 
-# include "rclcpp/subscription.hpp"
-# include "rclcpp/time.hpp"
-
 # include "sensor_msgs/msg/camera_info.hpp"
-# include "tf2_ros/message_filter.hpp"
+# include "tf2_ros/message_filter.h"
 
-# include "rviz_common/transformation/frame_transformer.hpp"
-# include "rviz_default_plugins/displays/image/image_display.hpp"
+# include "rviz_default_plugins/displays/image/image_transport_display.hpp"
 # include "rviz_default_plugins/displays/image/ros_image_texture_iface.hpp"
 # include "rviz_default_plugins/visibility_control.hpp"
 # include "rviz_rendering/render_window.hpp"
@@ -105,8 +101,8 @@ struct ImageDimensions
  * \class CameraDisplay
  *
  */
-class RVIZ_DEFAULT_PLUGINS_IMAGE_PUBLIC CameraDisplay
-  : public ImageDisplay,
+class RVIZ_DEFAULT_PLUGINS_PUBLIC CameraDisplay
+  : public rviz_default_plugins::displays::ImageTransportDisplay<sensor_msgs::msg::Image>,
   public Ogre::RenderTargetListener
 {
   Q_OBJECT
@@ -119,7 +115,7 @@ public:
   // Overrides from Display
   void onInitialize() override;
 
-  void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt) override;
+  void update(float wall_dt, float ros_dt) override;
 
   void reset() override;
 
@@ -141,12 +137,6 @@ protected:
   void fixedFrameChanged() override;
 
   void processMessage(sensor_msgs::msg::Image::ConstSharedPtr msg) override;
-
-public Q_SLOTS:
-  // Override to also apply the filter setting to the camera display's own
-  // background and overlay materials, which are created separately from the
-  // parent ImageDisplay's material_.
-  void updateSmoothScaling() override;
 
 private Q_SLOTS:
   void updateAlpha();
@@ -174,17 +164,17 @@ private:
 
   void translatePosition(
     Ogre::Vector3 & position,
-    const sensor_msgs::msg::CameraInfo::ConstSharedPtr & info,
+    sensor_msgs::msg::CameraInfo::ConstSharedPtr info,
     Ogre::Quaternion orientation);
 
   ImageDimensions getImageDimensions(
     const sensor_msgs::msg::CameraInfo::ConstSharedPtr & info) const;
 
   Ogre::Vector2 getZoomFromInfo(
-    const sensor_msgs::msg::CameraInfo::ConstSharedPtr & info, ImageDimensions dimensions) const;
+    sensor_msgs::msg::CameraInfo::ConstSharedPtr info, ImageDimensions dimensions) const;
 
   Ogre::Matrix4 calculateProjectionMatrix(
-    const sensor_msgs::msg::CameraInfo::ConstSharedPtr & info,
+    sensor_msgs::msg::CameraInfo::ConstSharedPtr info,
     ImageDimensions dimensions,
     const Ogre::Vector2 & zoom) const;
 
@@ -201,6 +191,9 @@ private:
 
   std::shared_ptr<tf2_ros::MessageFilter<sensor_msgs::msg::Image,
     rviz_common::transformation::FrameTransformer>> tf_filter_;
+
+  std::unique_ptr<ROSImageTextureIface> texture_;
+  std::unique_ptr<rviz_common::RenderPanel> render_panel_;
 
   std::shared_ptr<message_filters::Cache<sensor_msgs::msg::Image>> cache_images_;
 

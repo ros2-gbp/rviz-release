@@ -30,16 +30,16 @@
 
 #include "rviz_common/depth_cloud_mld.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <format>  // NOLINT(build/include_order) cpplint predates C++20 headers
 #include <memory>
 #include <string>
+#include <sstream>
 #include <vector>
 
-#include <rclcpp/node.hpp>
 #include <sensor_msgs/msg/camera_info.hpp>
 #include <sensor_msgs/msg/image.hpp>
 #include <sensor_msgs/image_encodings.hpp>
@@ -92,6 +92,22 @@ struct RGBA
   uint8_t alpha;
 };
 
+namespace
+{
+void validateImageData(
+  const sensor_msgs::msg::Image::ConstSharedPtr & msg,
+  size_t bytes_per_pixel,
+  const char * image_name)
+{
+  if (msg->data.size() / bytes_per_pixel < static_cast<uint64_t>(msg->width) * msg->height) {
+    throw MultiLayerDepthException(
+            std::string(image_name) + " image data size (" + std::to_string(msg->data.size()) +
+            " bytes) is too small for its resolution (" + std::to_string(msg->width) + "x" +
+            std::to_string(msg->height) + ")");
+  }
+}
+}  // namespace
+
 void MultiLayerDepth::setShadowTimeOut(double time_out)
 {
   this->shadow_time_out_ = time_out;
@@ -107,9 +123,9 @@ void MultiLayerDepth::reset()
 {
   if (occlusion_compensation_) {
     // reset shadow buffer
-    memset(&shadow_depth_[0], 0, sizeof(float) * shadow_depth_.size());
-    memset(&shadow_buffer_[0], 0, sizeof(uint8_t) * shadow_buffer_.size());
-    memset(&shadow_timestamp_[0], 0, sizeof(double) * shadow_timestamp_.size());
+    std::fill(shadow_depth_.begin(), shadow_depth_.end(), 0.0f);
+    std::fill(shadow_buffer_.begin(), shadow_buffer_.end(), 0);
+    std::fill(shadow_timestamp_.begin(), shadow_timestamp_.end(), 0.0);
   }
 }
 
@@ -136,20 +152,21 @@ void MultiLayerDepth::initializeConversion(
   uint32_t expected_height = roi_height / binning_y;
 
   if (expected_width != depth_msg->width || expected_height != depth_msg->height) {
-    throw rviz_common::MultiLayerDepthException(
-            std::format(
-              "Depth image size and camera info don't match: {} x {} vs {} x {}"
-              "(binning: {} x {}, ROI size: {} x {})",
-              depth_msg->width, depth_msg->height, expected_width, expected_height,
-              binning_x, binning_y, roi_width, roi_height));
+    std::ostringstream s;
+    s << "Depth image size and camera info don't match: ";
+    s << depth_msg->width << " x " << depth_msg->height;
+    s << " vs " << expected_width << " x " << expected_height;
+    s << "(binning: " << binning_x << " x " << binning_y;
+    s << ", ROI size: " << roi_width << " x " << roi_height << ")";
+    throw(rviz_common::MultiLayerDepthException(s.str()));
   }
 
   uint32_t width = depth_msg->width;
   uint32_t height = depth_msg->height;
 
-  uint32_t size = width * height;
+  const size_t size = static_cast<size_t>(width) * height;
 
-  if (size != static_cast<uint32_t>(shadow_depth_.size())) {
+  if (width != projection_map_x_.size() || height != projection_map_y_.size()) {
     // Allocate memory for shadow processing
     shadow_depth_.resize(size, 0.0f);
     shadow_timestamp_.resize(size, 0.0);
@@ -204,23 +221,25 @@ MultiLayerDepth::generatePointCloudSL(
   std::vector<uint32_t> & rgba_color_raw)
 {
   sensor_msgs::msg::PointCloud2::SharedPtr cloud_msg = initPointCloud();
-  cloud_msg->data.resize(depth_msg->height * depth_msg->width * cloud_msg->point_step);
+  cloud_msg->data.resize(
+    static_cast<size_t>(depth_msg->height) * depth_msg->width * cloud_msg->point_step);
 
   uint32_t * color_img_ptr = nullptr;
 
   if (!rgba_color_raw.empty()) {
-    color_img_ptr = rgba_color_raw.data();
+    color_img_ptr = &rgba_color_raw[0];
   }
 
   ////////////////////////////////////////////////
   // depth map to point cloud conversion
   ////////////////////////////////////////////////
 
-  float * cloud_data_ptr = reinterpret_cast<float *>(cloud_msg->data.data());
+  float * cloud_data_ptr = reinterpret_cast<float *>(&cloud_msg->data[0]);
 
   std::size_t point_count = 0;
+  std::size_t point_idx = 0;
 
-  const T * depth_img_ptr = reinterpret_cast<const T *>(depth_msg->data.data());
+  const T * depth_img_ptr = reinterpret_cast<const T *>(&depth_msg->data[0]);
 
   std::vector<float>::iterator proj_x;
   std::vector<float>::const_iterator proj_x_end = projection_map_x_.end();
@@ -231,7 +250,7 @@ MultiLayerDepth::generatePointCloudSL(
   // iterate over projection matrix
   for (proj_y = projection_map_y_.begin(); proj_y != proj_y_end; ++proj_y) {
     for (proj_x = projection_map_x_.begin(); proj_x != proj_x_end;
-      ++proj_x, ++depth_img_ptr)
+      ++proj_x, ++point_idx, ++depth_img_ptr)
     {
       T depth_raw = *depth_img_ptr;
       if (DepthTraits<T>::valid(depth_raw)) {
@@ -281,20 +300,21 @@ MultiLayerDepth::generatePointCloudML(
   ros_integration::RosNodeAbstractionIface::WeakPtr rviz_ros_node)
 {
   sensor_msgs::msg::PointCloud2::SharedPtr cloud_msg = initPointCloud();
-  cloud_msg->data.resize(depth_msg->height * depth_msg->width * cloud_msg->point_step * 2);
+  cloud_msg->data.resize(
+    static_cast<size_t>(depth_msg->height) * depth_msg->width * cloud_msg->point_step * 2);
 
   uint32_t * color_img_ptr = nullptr;
 
   if (!rgba_color_raw.empty()) {
-    color_img_ptr = rgba_color_raw.data();
+    color_img_ptr = &rgba_color_raw[0];
   }
 
   ////////////////////////////////////////////////
   // depth map to point cloud conversion
   ////////////////////////////////////////////////
 
-  float * cloud_data_ptr = reinterpret_cast<float *>(cloud_msg->data.data());
-  uint8_t * cloud_shadow_buffer_ptr = shadow_buffer_.data();
+  float * cloud_data_ptr = reinterpret_cast<float *>(&cloud_msg->data[0]);
+  uint8_t * cloud_shadow_buffer_ptr = &shadow_buffer_[0];
 
   const std::size_t point_step = cloud_msg->point_step;
 
@@ -304,7 +324,7 @@ MultiLayerDepth::generatePointCloudML(
   double time_now = rviz_ros_node.lock()->get_raw_node()->now().seconds();
   double time_expire = time_now - shadow_time_out_;
 
-  const T * depth_img_ptr = reinterpret_cast<const T *>(depth_msg->data.data());
+  const T * depth_img_ptr = reinterpret_cast<const T *>(&depth_msg->data[0]);
 
   std::vector<float>::iterator proj_x;
   std::vector<float>::const_iterator proj_x_end = projection_map_x_.end();
@@ -410,10 +430,12 @@ void MultiLayerDepth::convertColor(
   }
 
   size_t i;
-  size_t num_pixel = color_msg->width * color_msg->height;
+  size_t num_pixel = static_cast<size_t>(color_msg->width) * color_msg->height;
 
   // query image properties
   int num_channels = sensor_msgs::image_encodings::numChannels(color_msg->encoding);
+
+  validateImageData(color_msg, static_cast<size_t>(num_channels) * sizeof(T), "Color");
 
   bool rgb_encoding = false;
   if (color_msg->encoding.find("rgb") != std::string::npos) {
@@ -427,8 +449,7 @@ void MultiLayerDepth::convertColor(
   rgba_color_raw.reserve(num_pixel);
 
   // pointer to most significant byte
-  const uint8_t * img_ptr =
-    reinterpret_cast<const uint8_t *>(color_msg->data.data() + (sizeof(T) - 1));
+  const uint8_t * img_ptr = reinterpret_cast<const uint8_t *>(&color_msg->data[sizeof(T) - 1]);
 
   // color conversion
   switch (num_channels) {
@@ -491,6 +512,13 @@ MultiLayerDepth::generatePointCloudFromDepth(
   int bitDepth = sensor_msgs::image_encodings::bitDepth(depth_msg->encoding);
   int numChannels = sensor_msgs::image_encodings::numChannels(depth_msg->encoding);
 
+  if ((bitDepth != 16 && bitDepth != 32) || numChannels != 1) {
+    std::string error_msg("Depth image has invalid format (only 16 bit and float are supported)!");
+    throw(rviz_common::MultiLayerDepthException(error_msg));
+  }
+
+  validateImageData(depth_msg, static_cast<size_t>(bitDepth / 8), "Depth");
+
   // precompute projection matrix and initialize shadow buffer
   initializeConversion(depth_msg, camera_info_msg);
 
@@ -498,12 +526,14 @@ MultiLayerDepth::generatePointCloudFromDepth(
 
   if (color_msg) {
     if (depth_msg->width != color_msg->width || depth_msg->height != color_msg->height) {
-      throw rviz_common::MultiLayerDepthException(
-              std::format(
-                "Depth image resolution ({}x{}) "
-                "does not match color image resolution ({}x{})",
-                static_cast<int>(depth_msg->width), static_cast<int>(depth_msg->height),
-                static_cast<int>(color_msg->width), static_cast<int>(color_msg->height)));
+      std::stringstream error_msg;
+      error_msg << "Depth image resolution (" << static_cast<int>(depth_msg->width) << "x" <<
+        static_cast<int>(depth_msg->height)
+                << ") "
+        "does not match color image resolution ("
+                << static_cast<int>(color_msg->width) << "x"
+                << static_cast<int>(color_msg->height) << ")";
+      throw(rviz_common::MultiLayerDepthException(error_msg.str()));
     }
 
     // convert color coding to 8-bit rgb data
@@ -541,11 +571,6 @@ MultiLayerDepth::generatePointCloudFromDepth(
       // 32bit integer encoded depth map
       point_cloud_out = generatePointCloudML<uint16_t>(depth_msg, rgba_color_raw_, rviz_ros_node);
     }
-  }
-
-  if (!point_cloud_out) {
-    std::string error_msg("Depth image has invalid format (only 16 bit and float are supported)!");
-    throw(rviz_common::MultiLayerDepthException(error_msg));
   }
 
   return point_cloud_out;
@@ -597,7 +622,8 @@ void MultiLayerDepth::finalizePointCloud(
 {
   point_cloud->width = static_cast<uint32_t>(size);
   point_cloud->height = static_cast<uint32_t>(1);
-  point_cloud->data.resize(point_cloud->height * point_cloud->width * point_cloud->point_step);
+  point_cloud->data.resize(
+    static_cast<size_t>(point_cloud->height) * point_cloud->width * point_cloud->point_step);
   point_cloud->row_step = point_cloud->point_step * point_cloud->width;
 }
 

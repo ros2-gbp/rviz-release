@@ -37,8 +37,6 @@
 #include "visualization_msgs/msg/marker.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
 
-#include "rclcpp/subscription.hpp"
-
 #include "rviz_common/message_filter_display.hpp"
 
 #include "rviz_default_plugins/displays/marker/marker_common.hpp"
@@ -56,7 +54,7 @@ namespace displays
  * Markers come in as visualization_msgs::msg::Marker messages.
  * See the Marker message for more information.
  */
-class RVIZ_DEFAULT_PLUGINS_MARKER_PUBLIC MarkerDisplay
+class RVIZ_DEFAULT_PLUGINS_PUBLIC MarkerDisplay
   : public rviz_common::MessageFilterDisplay<visualization_msgs::msg::Marker>
 {
 public:
@@ -65,7 +63,7 @@ public:
   void onInitialize() override;
   void load(const rviz_common::Config & config) override;
 
-  void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt) override;
+  void update(float wall_dt, float ros_dt) override;
 
   void reset() override;
 

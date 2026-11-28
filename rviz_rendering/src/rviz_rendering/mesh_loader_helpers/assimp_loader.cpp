@@ -70,22 +70,6 @@
 namespace rviz_rendering
 {
 
-namespace
-{
-constexpr unsigned int kAssimpPostProcessFlags =
-  aiProcess_SortByPType | aiProcess_GenNormals | aiProcess_Triangulate |
-  aiProcess_GenUVCoords | aiProcess_FlipUVs;
-}  // namespace
-
-std::string lowercaseExtension(const std::string & filename)
-{
-  std::string ext = std::filesystem::path(filename).extension().string();
-  std::transform(
-    ext.begin(), ext.end(), ext.begin(),
-    [](unsigned char c) {return std::tolower(c);});
-  return ext;
-}
-
 class ResourceIOStream : public Assimp::IOStream
 {
 public:
@@ -178,9 +162,6 @@ public:
   // Check whether a specific file exists
   bool Exists(const char * file) const override
   {
-    if (nullptr == retriever_) {
-      return false;
-    }
     auto res = retriever_->get_shared(file);
     return res != nullptr;
   }
@@ -190,10 +171,6 @@ public:
   {
     (void) mode;
     assert(mode == std::string("r") || mode == std::string("rb"));
-
-    if (nullptr == retriever_) {
-      return nullptr;
-    }
 
     auto res = retriever_->get_shared(file);
 
@@ -223,28 +200,16 @@ AssimpLoader::AssimpLoader(resource_retriever::Retriever * retriever)
   importer_->SetPropertyBool(AI_CONFIG_IMPORT_COLLADA_IGNORE_UP_DIRECTION, true);
 }
 
-Ogre::MeshPtr AssimpLoader::meshFromAssimpScene(
-  const std::string & name, const aiScene * scene, const std::string & format_extension)
+Ogre::MeshPtr AssimpLoader::meshFromAssimpScene(const std::string & name, const aiScene * scene)
 {
   if (!scene->HasMeshes()) {
     RVIZ_RENDERING_LOG_ERROR_STREAM("No meshes found in file [" << name.c_str() << "]");
     return Ogre::MeshPtr();
   }
 
-  auto material_table = loadMaterials(name, scene, format_extension);
+  auto material_table = loadMaterials(name, scene);
 
   Ogre::MeshPtr mesh = Ogre::MeshManager::getSingleton().createManual(name, ROS_PACKAGE_NAME);
-
-  const std::string ext =
-    format_extension.empty() ? lowercaseExtension(name) : format_extension;
-  if (ext == ".gltf" || ext == ".glb" || ext == ".vrm") {
-    // Transform mesh from glTF Y-Up space to ROS Z-Up space
-    // by applying a 90 degree rotation about the X-axis,
-    // effectively going from (x, y, z) to (x, -z, y)
-    aiMatrix4x4 transform;
-    aiMatrix4x4::RotationX(static_cast<float>(AI_MATH_HALF_PI), transform);
-    scene->mRootNode->mTransformation = scene->mRootNode->mTransformation * transform;
-  }
 
   Ogre::AxisAlignedBox axis_aligned_box(Ogre::AxisAlignedBox::EXTENT_NULL);
   float radius = 0.0f;
@@ -261,19 +226,10 @@ Ogre::MeshPtr AssimpLoader::meshFromAssimpScene(
 
 const aiScene * AssimpLoader::getScene(const std::string & resource_path)
 {
-  return importer_->ReadFile(resource_path, kAssimpPostProcessFlags);
-}
-
-const aiScene * AssimpLoader::getSceneFromMemory(
-  const std::string & filename, const uint8_t * data, size_t size)
-{
-  // The extension (without the dot) is only a hint; Assimp falls back to the content.
-  std::string hint = lowercaseExtension(filename);
-  if (!hint.empty() && hint.front() == '.') {
-    hint.erase(0, 1);
-  }
-
-  return importer_->ReadFileFromMemory(data, size, kAssimpPostProcessFlags, hint.c_str());
+  return importer_->ReadFile(
+    resource_path,
+    aiProcess_SortByPType | aiProcess_GenNormals | aiProcess_Triangulate |
+    aiProcess_GenUVCoords | aiProcess_FlipUVs);
 }
 
 std::string AssimpLoader::getErrorMessage()
@@ -289,12 +245,13 @@ std::string AssimpLoader::getErrorMessage()
  * @param material_table_out Reference to the resultant material table, filled out by this function.  Is indexed the same as scene->mMaterials[].
  */
 std::vector<Ogre::MaterialPtr> AssimpLoader::loadMaterials(
-  const std::string & resource_path, const aiScene * scene, const std::string & format_extension)
+  const std::string & resource_path, const aiScene * scene)
 {
   std::vector<Ogre::MaterialPtr> material_table_out;
 
-  const std::string ext =
-    format_extension.empty() ? lowercaseExtension(resource_path) : format_extension;
+  std::string ext = std::filesystem::path(resource_path).extension().string();
+  std::transform(ext.begin(), ext.end(), ext.begin(),
+    [](unsigned char c) {return std::tolower(c);});
   // STL meshes don't support proper
   // materials: use Ogre's default material
   if (ext == ".stl" || ext == ".stlb") {
@@ -310,7 +267,6 @@ std::vector<Ogre::MaterialPtr> AssimpLoader::loadMaterials(
       material_name, ROS_PACKAGE_NAME, true);
     Ogre::MaterialPtr mat = std::static_pointer_cast<Ogre::Material>(result.first);
     material_table_out.push_back(mat);
-    material_names_.push_back(material_name);
 
     aiMaterial * ai_material = scene->mMaterials[i];
 
@@ -352,15 +308,6 @@ void AssimpLoader::setLightColorsFromAssimp(
       std::string texture_path;
       const aiTexture * texture = ai_scene->GetEmbeddedTexture(texture_name.C_Str());
       if (texture == nullptr) {
-        if (nullptr == retriever_) {
-          // No retriever (loaded from memory), so the texture file can't be found.
-          if (ignored_textures_.insert(texture_name.data).second) {
-            RVIZ_RENDERING_LOG_WARNING_STREAM(
-              "Ignoring texture [" << texture_name.data << "] of mesh [" << resource_path <<
-                "]: it is not part of the mesh data");
-          }
-          continue;
-        }
         // It's not an embedded texture. We have to go find it.
         // Assume textures are in paths relative to the mesh
         QFileInfo resource_path_finfo(QString::fromStdString(resource_path));
@@ -371,7 +318,6 @@ void AssimpLoader::setLightColorsFromAssimp(
         // it's an embedded texture, like in GLB / glTF
         texture_path = resource_path + texture_name.data;
         loadEmbeddedTexture(texture, texture_path);
-        texture_names_.push_back(texture_path);
       }
       Ogre::TextureUnitState * tu = material_internals.pass_->createTextureUnitState();
       tu->setTextureName(texture_path);

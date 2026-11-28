@@ -76,11 +76,11 @@ protected:
   geometry_msgs::msg::Quaternion orientationAroundZAxis(double angle);
 
   void logPose(
-    const std::string & designation,
+    std::string designation,
     geometry_msgs::msg::Point position,
     geometry_msgs::msg::Quaternion orientation,
     double angle,
-    const std::string & frame);
+    std::string frame);
 
   std::shared_ptr<rviz_rendering::Arrow> arrow_;
 

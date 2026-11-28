@@ -147,7 +147,7 @@ void GridDisplay::onInitialize()
   updatePlane();
 }
 
-void GridDisplay::update(std::chrono::nanoseconds dt, std::chrono::nanoseconds ros_dt)
+void GridDisplay::update(float dt, float ros_dt)
 {
   Q_UNUSED(dt);
   Q_UNUSED(ros_dt);
@@ -158,7 +158,7 @@ void GridDisplay::update(std::chrono::nanoseconds dt, std::chrono::nanoseconds r
     setTransformOk();
     grid_->getSceneNode()->setVisible(true);
   } else {
-    setMissingTransformToFixedFrame(frame);
+    setMissingTransformToFixedFrame(qframe.toStdString());
     grid_->getSceneNode()->setVisible(false);
   }
 }

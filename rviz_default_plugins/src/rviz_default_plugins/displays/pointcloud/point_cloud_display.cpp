@@ -32,6 +32,8 @@
 #include <memory>
 #include <utility>
 
+#include <Ogre.h>
+
 #include "rviz_default_plugins/displays/pointcloud/point_cloud_common.hpp"
 #include "rviz_common/display_context.hpp"
 #include "rviz_common/frame_manager_iface.hpp"
@@ -50,8 +52,6 @@ void PointCloudDisplay::onInitialize()
 {
   MFDClass::onInitialize();
   point_cloud_common_->initialize(context_, scene_node_);
-
-  qos_profile_property_->setBestEffort();
 }
 
 void PointCloudDisplay::processMessage(const sensor_msgs::msg::PointCloud::ConstSharedPtr cloud)
@@ -59,7 +59,7 @@ void PointCloudDisplay::processMessage(const sensor_msgs::msg::PointCloud::Const
   point_cloud_common_->addMessage(cloud);
 }
 
-void PointCloudDisplay::update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt)
+void PointCloudDisplay::update(float wall_dt, float ros_dt)
 {
   point_cloud_common_->update(wall_dt, ros_dt);
 }

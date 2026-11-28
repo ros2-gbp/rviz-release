@@ -36,21 +36,17 @@
 #include <vector>
 #include <utility>
 
-#include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
 #include <OgreWireBoundingBox.h>
 
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
 #include "rclcpp/clock.hpp"
-#include "rclcpp/time.hpp"
 
 #include "rviz_default_plugins/displays/pointcloud/point_cloud_to_point_cloud2.hpp"
 #include "rviz_default_plugins/displays/pointcloud/point_cloud_helpers.hpp"
 #include "rviz_common/display.hpp"
 #include "rviz_common/display_context.hpp"
-#include "rviz_common/frame_manager_iface.hpp"
-#include "rviz_common/logging.hpp"
 #include "rviz_common/properties/enum_property.hpp"
 #include "rviz_common/properties/float_property.hpp"
 #include "rviz_common/properties/vector_property.hpp"
@@ -205,8 +201,8 @@ void PointCloudCommon::loadTransformers()
 }
 
 void PointCloudCommon::loadTransformer(
-  const PointCloudTransformerPtr & trans,
-  const std::string & name,
+  PointCloudTransformerPtr trans,
+  std::string name,
   const std::string & lookup_name)
 {
   trans->init();
@@ -299,7 +295,7 @@ void PointCloudCommon::causeRetransform()
   needs_retransform_ = true;
 }
 
-void PointCloudCommon::update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt)
+void PointCloudCommon::update(float wall_dt, float ros_dt)
 {
   (void) wall_dt;
   (void) ros_dt;
@@ -383,7 +379,7 @@ void PointCloudCommon::updateTransformerProperties()
   std::unique_lock<std::mutex> lock(new_clouds_mutex_);
 
   if (new_xyz_transformer_ || new_color_transformer_) {
-    for (auto & transformer : transformers_) {
+    for (auto transformer : transformers_) {
       const std::string & name = transformer.first;
       TransformerInfo & info = transformer.second;
 
@@ -422,19 +418,19 @@ void PointCloudCommon::collectObsoleteCloudInfos(float point_decay_time, const r
 void PointCloudCommon::removeObsoleteCloudInfos()
 {
   auto it = obsolete_cloud_infos_.begin();
-  while (it != obsolete_cloud_infos_.end()) {
+  auto end = obsolete_cloud_infos_.end();
+  while (it != end) {
     if (!(*it)->selection_handler_.get() || !(*it)->selection_handler_->hasSelections()) {
-      // erase() already returns an iterator to the next element; advancing again here would
-      // skip it, so only step forward when nothing was removed.
       it = obsolete_cloud_infos_.erase(it);
-    } else {
+    }
+    if (it != end) {
       ++it;
     }
   }
 }
 
 bool PointCloudCommon::cloudInfoIsDecayed(
-  const CloudInfoPtr & cloud_info, float point_decay_time, const rclcpp::Time & now)
+  CloudInfoPtr cloud_info, float point_decay_time, const rclcpp::Time & now)
 {
   return (now.nanoseconds() - cloud_info->receive_time_.nanoseconds()) / 1E9 >=
          point_decay_time;
@@ -464,7 +460,7 @@ void PointCloudCommon::updateTransformers(
   bool cur_xyz_valid = false;
   bool cur_color_valid = false;
   bool has_rgb_transformer = false;
-  for (const auto & transformer : transformers_) {
+  for (auto transformer : transformers_) {
     const std::string & name = transformer.first;
     const PointCloudTransformerPtr & trans = transformer.second.transformer;
     uint32_t mask = trans->supports(cloud);
@@ -589,7 +585,7 @@ void PointCloudCommon::retransform()
 
   for (auto const & cloud_info : cloud_infos_) {
     transformCloud(cloud_info, false);
-    cloud_info->cloud_->clearAndRemoveAllPoints();
+    cloud_info->cloud_->clear();
     cloud_info->cloud_->addPoints(
       cloud_info->transformed_points_.begin(), cloud_info->transformed_points_.end());
   }
@@ -714,7 +710,7 @@ void PointCloudCommon::fillTransformerOptions(
 
   const sensor_msgs::msg::PointCloud2::ConstSharedPtr & msg = cloud_infos_.front()->message_;
 
-  for (const auto & transformer : transformers_) {
+  for (auto transformer : transformers_) {
     const PointCloudTransformerPtr & trans = transformer.second.transformer;
     if ((trans->supports(msg) & mask) == mask) {
       prop->addOption(QString::fromStdString(transformer.first));
@@ -724,10 +720,10 @@ void PointCloudCommon::fillTransformerOptions(
 
 void PointCloudCommon::onDisable()
 {
-  for (const auto & cloud_info : cloud_infos_) {
+  for (auto cloud_info : cloud_infos_) {
     cloud_info->selection_handler_.reset();
   }
-  for (const auto & obsolete_cloud_info : obsolete_cloud_infos_) {
+  for (auto obsolete_cloud_info : obsolete_cloud_infos_) {
     obsolete_cloud_info->selection_handler_.reset();
   }
 }

@@ -45,12 +45,11 @@
 #include <QWidget>  // NOLINT: cpplint is unable to handle the include order here
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
-#include "rclcpp/clock.hpp"
 #include "rclcpp/time.hpp"
+#include "rclcpp/rclcpp.hpp"
 #include "rviz_rendering/apply_visibility_bits.hpp"
 
 #include "rviz_common/display_context.hpp"
-#include "rviz_common/frame_manager_iface.hpp"
 #include "rviz_common/logging.hpp"
 #include "rviz_common/panel_dock_widget.hpp"
 #include "rviz_common/properties/property_tree_model.hpp"
@@ -145,13 +144,12 @@ QVariant Display::getViewData(int column, int role) const
         if (column == 0) {
           if (isEnabled()) {
             using rviz_common::properties::StatusProperty;
-            using enum StatusProperty::Level;
-            StatusProperty::Level level = status_ ? status_->getLevel() : Ok;
+            StatusProperty::Level level = status_ ? status_->getLevel() : StatusProperty::Ok;
             switch (level) {
-              case Ok:
+              case StatusProperty::Ok:
                 return getIcon();
-              case Warn:
-              case Error:
+              case StatusProperty::Warn:
+              case StatusProperty::Error:
                 return status_->statusIcon(status_->getLevel());
             }
           } else {
@@ -185,7 +183,7 @@ void Display::setTopic(const QString & topic, const QString & datatype)
   (void) datatype;
 }
 
-void Display::update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt)
+void Display::update(float wall_dt, float ros_dt)
 {
   (void) wall_dt;
   (void) ros_dt;
@@ -343,9 +341,7 @@ void Display::onEnableChanged()
   QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
   queueRender();
   if (isEnabled()) {
-    if (scene_node_) {
-      scene_node_->setVisible(true);
-    }
+    scene_node_->setVisible(true);
 
     if (associated_widget_panel_) {
       associated_widget_panel_->show();
@@ -365,9 +361,7 @@ void Display::onEnableChanged()
       associated_widget_->hide();
     }
 
-    if (scene_node_) {
-      scene_node_->setVisible(false);
-    }
+    scene_node_->setVisible(false);
   }
   QApplication::restoreOverrideCursor();
 }

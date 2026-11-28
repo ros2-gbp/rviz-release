@@ -108,17 +108,6 @@ QosProfileProperty::QosProfileProperty(Property * parent_property, rclcpp::QoS d
   updateQosProfile();
 }
 
-QosProfileProperty::~QosProfileProperty()
-{
-  // Children were created with `new` and parented to the caller-supplied
-  // parent_property, so they outlive `this` unless we delete them. Each
-  // Property destructor detaches itself from its parent.
-  delete depth_property_;
-  delete history_policy_property_;
-  delete reliability_policy_property_;
-  delete durability_policy_property_;
-}
-
 template<class T>
 T get_profile(std::map<T, QString> enum_map, EditableEnumProperty * enum_property, T default_entry)
 {
@@ -133,11 +122,6 @@ T get_profile(std::map<T, QString> enum_map, EditableEnumProperty * enum_propert
 void QosProfileProperty::initialize(std::function<void(rclcpp::QoS)> qos_changed_callback)
 {
   qos_changed_callback_ = std::move(qos_changed_callback);
-}
-
-void QosProfileProperty::setBestEffort()
-{
-  reliability_policy_property_->setStdString("Best Effort");
 }
 
 void QosProfileProperty::updateQosProfile()

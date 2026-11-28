@@ -36,11 +36,11 @@
 #include <memory>
 
 #include <QObject>  // NOLINT: cpplint is unable to handle the include order here
-#include <QSet>  // NOLINT: cpplint is unable to handle the include order here
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
 #include "rviz_common/ros_integration/ros_node_abstraction_iface.hpp"
 #include "rviz_common/visibility_control.hpp"
+#include "frame_manager_iface.hpp"
 
 class QKeyEvent;
 
@@ -53,6 +53,11 @@ namespace rclcpp
 {
 class Clock;
 }  // namespace rclcpp
+
+// namespace tf
+// {
+// class TransformListener;
+// }
 
 namespace rviz_common
 {
@@ -77,7 +82,6 @@ class BitAllocator;
 class DisplayFactory;
 class DisplayGroup;
 class FrameManager;
-class FrameManagerIface;
 class RenderPanel;
 class ToolManager;
 class ViewportMouseEvent;
@@ -154,11 +158,6 @@ public:
   virtual
   DisplayFactory *
   getDisplayFactory() const = 0;
-
-  /// Update the set of message types supported by the given display class id.
-  virtual
-  void
-  updatePluginMessageTypes(const QString & class_id, const QSet<QString> & message_types) = 0;
 
   /// Return a weak pointer to the ros node (abstraction) used by rviz
   virtual

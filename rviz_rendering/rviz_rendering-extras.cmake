@@ -28,4 +28,6 @@
 # POSSIBILITY OF SUCH DAMAGE.
 
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets)
+# find package Qt5 because otherwise using the rviz_rendering::rviz_rendering
+# exported target will complain that the Qt5::Widgets target does not exist
+find_package(Qt5 REQUIRED QUIET COMPONENTS Widgets)

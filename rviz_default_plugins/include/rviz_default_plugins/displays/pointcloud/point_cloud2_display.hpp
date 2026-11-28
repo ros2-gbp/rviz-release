@@ -58,6 +58,7 @@ struct Offsets
   uint32_t x, y, z;
 };
 
+// TODO(greimela) This display originally extended the MessageFilterDisplay. Revisit when available
 /**
  * \class PointCloud2Display
  * \brief Displays a point cloud of type sensor_msgs::PointCloud2
@@ -66,7 +67,7 @@ struct Offsets
  * If you set the channel's name to "rgb", it will interpret the channel as an integer rgb value, with r, g and b
  * all being 8 bits.
  */
-class RVIZ_DEFAULT_PLUGINS_POINTCLOUD_PUBLIC PointCloud2Display : public
+class RVIZ_DEFAULT_PLUGINS_PUBLIC PointCloud2Display : public
   rviz_default_plugins::displays::PointCloud2TransportDisplay<sensor_msgs::msg::PointCloud2>
 {
 public:
@@ -74,25 +75,23 @@ public:
 
   void reset() override;
 
-  void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt) override;
+  void update(float wall_dt, float ros_dt) override;
 
   /**
    * Filter any NAN values out of the cloud.  Any NAN values that make it through to PointCloudBase
    * will get their points put off in lala land, but it means they still do get processed/rendered
    * which can be a big performance hit
    * @param cloud The cloud to be filtered
-   * @return \a cloud itself when every point is valid, otherwise a new cloud containing only
-   *   the valid points
+   * @return A new cloud containing only the filtered points
    */
   sensor_msgs::msg::PointCloud2::ConstSharedPtr filterOutInvalidPoints(
-    const sensor_msgs::msg::PointCloud2::ConstSharedPtr & cloud) const;
+    sensor_msgs::msg::PointCloud2::ConstSharedPtr cloud) const;
 
   /// Move to public for testing
-  bool hasXYZChannels(const sensor_msgs::msg::PointCloud2::ConstSharedPtr & cloud) const;
+  bool hasXYZChannels(sensor_msgs::msg::PointCloud2::ConstSharedPtr cloud) const;
 
   /// Move to public for testing
-  bool cloudDataMatchesDimensions(
-    const sensor_msgs::msg::PointCloud2::ConstSharedPtr & cloud) const;
+  bool cloudDataMatchesDimensions(sensor_msgs::msg::PointCloud2::ConstSharedPtr cloud) const;
 
   void onDisable() override;
 
@@ -106,15 +105,13 @@ protected:
 private:
   std::unique_ptr<PointCloudCommon> point_cloud_common_;
 
-  sensor_msgs::msg::PointCloud2::_data_type filterData(
-    const sensor_msgs::msg::PointCloud2::ConstSharedPtr & cloud,
-    Offsets offsets,
-    sensor_msgs::msg::PointCloud2::_data_type::const_iterator first_invalid) const;
+  sensor_msgs::msg::PointCloud2::_data_type
+  filterData(sensor_msgs::msg::PointCloud2::ConstSharedPtr cloud) const;
 
   bool validateFloatsAtPosition(
     sensor_msgs::msg::PointCloud2::_data_type::const_iterator position, Offsets offsets) const;
 
-  Offsets determineOffsets(const sensor_msgs::msg::PointCloud2::ConstSharedPtr & cloud) const;
+  Offsets determineOffsets(sensor_msgs::msg::PointCloud2::ConstSharedPtr cloud) const;
 };
 
 }  // namespace displays

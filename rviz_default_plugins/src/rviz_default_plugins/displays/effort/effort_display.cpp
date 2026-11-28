@@ -42,21 +42,12 @@
 
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
-#include <tf2/LinearMath/Quaternion.hpp>
-#include <tf2/LinearMath/Vector3.hpp>
-
-#include <rviz_common/frame_manager_iface.hpp>
 #include <rviz_common/validate_floats.hpp>
 
 #include <rviz_common/properties/property.hpp>
 #include <rviz_rendering/objects/effort_visual.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
-#include <rclcpp/event_handler.hpp>
-#include <rclcpp/exceptions/exceptions.hpp>
 #include <rclcpp/logging.hpp>
-#include <rclcpp/qos.hpp>
-#include <rclcpp/subscription_options.hpp>
-#include <rclcpp/time.hpp>
 #include <urdf/model.hpp>
 
 using namespace std::chrono_literals;
@@ -265,7 +256,7 @@ void EffortDisplay::load()
   this->subscribeToRobotDescription();
 }
 
-void EffortDisplay::update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt)
+void EffortDisplay::update(float wall_dt, float ros_dt)
 {
   (void) wall_dt;
   (void) ros_dt;

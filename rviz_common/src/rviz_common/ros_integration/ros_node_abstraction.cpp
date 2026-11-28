@@ -33,11 +33,11 @@
 
 #include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
-#include "rclcpp/node.hpp"
-#include "rclcpp/node_options.hpp"
+#include "rclcpp/rclcpp.hpp"
 
 namespace rviz_common
 {
@@ -60,12 +60,6 @@ std::map<std::string, std::vector<std::string>>
 RosNodeAbstraction::get_topic_names_and_types() const
 {
   return raw_node_->get_topic_names_and_types();
-}
-
-std::map<std::string, std::vector<std::string>>
-RosNodeAbstraction::get_service_names_and_types() const
-{
-  return raw_node_->get_service_names_and_types();
 }
 
 }  // namespace ros_integration

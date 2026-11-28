@@ -35,10 +35,6 @@
 
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
-#include "rclcpp/event_handler.hpp"
-#include "rclcpp/exceptions/exceptions.hpp"
-#include "rclcpp/subscription_options.hpp"
-
 namespace rviz_default_plugins
 {
 namespace displays
@@ -116,7 +112,7 @@ void MarkerDisplay::processMessage(const visualization_msgs::msg::Marker::ConstS
   marker_common_->addMessage(msg);
 }
 
-void MarkerDisplay::update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt)
+void MarkerDisplay::update(float wall_dt, float ros_dt)
 {
   marker_common_->update(wall_dt, ros_dt);
 }

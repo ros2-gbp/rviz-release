@@ -35,6 +35,9 @@
 #include <memory>
 
 #ifndef Q_MOC_RUN
+
+// TODO(Martin-Idel-SI): Reenable once available
+// #include <tf/message_filter.h>
 #include "nav_msgs/msg/odometry.hpp"
 #endif
 
@@ -93,7 +96,7 @@ public:
   void reset() override;
 
   // Overides of Display
-  void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt) override;
+  void update(float wall_dt, float ros_dt) override;
 
   void processMessage(nav_msgs::msg::Odometry::ConstSharedPtr msg) override;
 
@@ -135,7 +138,7 @@ private:
   std::unique_ptr<rviz_rendering::CovarianceVisual> createAndSetCovarianceVisual(
     const Ogre::Vector3 & position,
     const Ogre::Quaternion & orientation,
-    const nav_msgs::msg::Odometry::ConstSharedPtr & message);
+    nav_msgs::msg::Odometry::ConstSharedPtr message);
 
   void clear();
 

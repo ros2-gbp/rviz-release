@@ -2,152 +2,79 @@
 Changelog for package rviz_rendering
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-17.0.0 (2026-11-24)
--------------------
-* Do not attach point cloud renderables to the scene node (`#1902 <https://github.com/ros2/rviz/issues/1902>`_)
-* Expand point cloud billboards and boxes with geometry shaders (`#1901 <https://github.com/ros2/rviz/issues/1901>`_)
-* Support embedded meshes in MESH_RESOURCE markers (`#1900 <https://github.com/ros2/rviz/issues/1900>`_)
-* addPoints(vector&&) overload (`#1863 <https://github.com/ros2/rviz/issues/1863>`_)
-* Fix index buffer overflow for meshes with more than 65535 faces and 16 bit indices (`#1914 <https://github.com/ros2/rviz/issues/1914>`_)
-* Contributors: Akhmad, Alejandro Hernández Cordero, LucaKro, taeraemon
-
-16.0.4 (2026-10-09)
--------------------
-* Avoid repeated Ogre resizes on macOS expose events (`#1893 <https://github.com/ros2/rviz/issues/1893>`_)
-* Reduce point cloud upload overhead (`#1883 <https://github.com/ros2/rviz/issues/1883>`_)
-* Remove old CMake export calls (`#1889 <https://github.com/ros2/rviz/issues/1889>`_)
-* Minor fixes (`#1864 <https://github.com/ros2/rviz/issues/1864>`_)
-* Minor cleanups (`#1848 <https://github.com/ros2/rviz/issues/1848>`_)
-* Contributors: Alejandro Hernández Cordero, John Cameron Furey, Maurice Alexander Purnawan, Tanish Jain
-
-16.0.3 (2026-09-02)
--------------------
-* Removed Qt5 dependency (`#1847 <https://github.com/ros2/rviz/issues/1847>`_)
-* Fix memory leaks related to OdometryDisplay (`#1833 <https://github.com/ros2/rviz/issues/1833>`_)
-* Cleanup headers (`#1829 <https://github.com/ros2/rviz/issues/1829>`_)
-* Optimize ogre headers (`#1823 <https://github.com/ros2/rviz/issues/1823>`_)
-* splitStringIntoTrimmedItems Function Handling Carriage Return and Form Feed Characters (`#1709 <https://github.com/ros2/rviz/issues/1709>`_)
-* Moved implementation to cpp (`#1798 <https://github.com/ros2/rviz/issues/1798>`_)
-* Support per-vertex mesh colors in the assimp loader (`#1811 <https://github.com/ros2/rviz/issues/1811>`_)
-* Contributors: Alejandro Hernández Cordero, Iori Yanokura, Paul Erik Frivold
-
-16.0.2 (2026-07-14)
--------------------
-* use C++ 20 in default. (`#1810 <https://github.com/ros2/rviz/issues/1810>`_)
-* Add rendering guard for width and/or height being 0 (`#1800 <https://github.com/ros2/rviz/issues/1800>`_)
-* Contributors: Tomoya Fujita, Tony Najjar
-
-16.0.1 (2026-06-11)
--------------------
-* Support capsule geometry in robot links (`#1735 <https://github.com/ros2/rviz/issues/1735>`_)
-* Remove no-op upper_triangle conditional in TrianglePolygon UV mapping (`#1717 <https://github.com/ros2/rviz/issues/1717>`_)
-* Removed unused code in render_window.cpp (`#1722 <https://github.com/ros2/rviz/issues/1722>`_)
-* Contributors: Alejandro Hernández Cordero, Yixuan Xu
-
-16.0.0 (2026-05-06)
--------------------
-
-15.2.2 (2026-04-24)
--------------------
-* Use rosdep keys that select Qt5 or Qt6 by platform (`#1720 <https://github.com/ros2/rviz/issues/1720>`_)
-* Contributors: Shane Loretz
-
-15.2.1 (2026-04-24)
--------------------
-
-15.2.0 (2026-05-15)
--------------------
-
-15.1.20 (2026-04-14)
+15.0.17 (2026-11-28)
 --------------------
 
-* Fix build for Ubuntu 26 (`#1694 <https://github.com/ros2/rviz/issues/1694>`_)
-
-* Contributors: Michael Carlstrom
-
-15.1.19 (2026-03-24)
+15.0.16 (2026-11-24)
 --------------------
-* Fix Qt version resolution when both Qt5 and Qt6 are installed - CMake defaults to ascending resolution and Qt5 will be found when Qt6 is desired (Rolling, L-Turtle, and beyond). (`#1689 <https://github.com/ros2/rviz/issues/1689>`_)
-* Contributors: Nathan Brooks
+* addPoints(vector&&) overload (`#1863 <https://github.com/ros2/rviz/issues/1863>`_) (`#1923 <https://github.com/ros2/rviz/issues/1923>`_)
+* Fix index buffer overflow for meshes with more than 65535 faces and 16 bit indices (`#1914 <https://github.com/ros2/rviz/issues/1914>`_) (`#1919 <https://github.com/ros2/rviz/issues/1919>`_)
+* Contributors: mergify[bot]
 
-15.1.18 (2026-02-25)
+15.0.15 (2026-09-02)
 --------------------
+* Fix memory leaks related to OdometryDisplay (`#1833 <https://github.com/ros2/rviz/issues/1833>`_) (`#1839 <https://github.com/ros2/rviz/issues/1839>`_)
+* Support per-vertex mesh colors in the assimp loader (`#1811 <https://github.com/ros2/rviz/issues/1811>`_) (`#1814 <https://github.com/ros2/rviz/issues/1814>`_)
+* Contributors: mergify[bot]
 
-15.1.17 (2026-02-24)
+15.0.14 (2026-07-14)
 --------------------
+* Add rendering guard for width and/or height being 0 (`#1800 <https://github.com/ros2/rviz/issues/1800>`_) (`#1802 <https://github.com/ros2/rviz/issues/1802>`_)
+* Contributors: mergify[bot]
 
-15.1.16 (2026-01-13)
+15.0.13 (2026-06-12)
 --------------------
+* Remove no-op upper_triangle conditional in TrianglePolygon UV mapping (`#1717 <https://github.com/ros2/rviz/issues/1717>`_) (`#1753 <https://github.com/ros2/rviz/issues/1753>`_)
+* fix for ubuntu 26 (`#1694 <https://github.com/ros2/rviz/issues/1694>`_) (`#1695 <https://github.com/ros2/rviz/issues/1695>`_)
+* Contributors: mergify[bot]
 
-15.1.15 (2025-12-23)
---------------------
-* Updated deprecated ament_index_cpp API (`#1647 <https://github.com/ros2/rviz/issues/1647>`_)
-* Contributors: Alejandro Hernández Cordero
-
-15.1.14 (2025-12-17)
---------------------
-* Use qt6 as the default dependency from rosdep (`#1635 <https://github.com/ros2/rviz/issues/1635>`_)
-* Contributors: Alejandro Hernández Cordero
-
-15.1.13 (2025-11-28)
+15.0.12 (2026-02-24)
 --------------------
 
-15.1.12 (2025-11-07)
---------------------
-* Removed unused files (`#1600 <https://github.com/ros2/rviz//issues/1600>`_)
-* Contributors: mosfet80
-
-15.1.11 (2025-10-20)
+15.0.11 (2025-12-17)
 --------------------
 
-15.1.10 (2025-09-26)
+15.0.10 (2025-11-28)
 --------------------
 
-15.1.9 (2025-09-04)
+15.0.9 (2025-11-07)
 -------------------
-* Removed assimp vendor package (`#1574 <https://github.com/ros2/rviz/issues/1574>`_)
-* Contributors: Alejandro Hernández Cordero
+* Removed unused files (`#1600 <https://github.com/ros2/rviz//issues/1600>`_) (`#1606 <https://github.com/ros2/rviz//issues/1606>`_)
+* Contributors: mergify[bot]
 
-15.1.8 (2025-08-22)
--------------------
-* Update OGRE mesh files from ROS1 RViz (`#1536 <https://github.com/ros2/rviz//issues/1536>`_) (`#1559 <https://github.com/ros2/rviz//issues/1559>`_)
-* add resourceExists check to loadEmbeddedTexture before loading texture (`#1542 <https://github.com/ros2/rviz//issues/1542>`_)
-* Contributors: John TGZ, mergify[bot]
-
-15.1.7 (2025-07-25)
+15.0.8 (2025-10-20)
 -------------------
 
-15.1.6 (2025-07-01)
+15.0.7 (2025-09-26)
 -------------------
 
-15.1.5 (2025-06-27)
--------------------
-* Assign the geometry to the resource group "rviz_rendering" (`#1502 <https://github.com/ros2/rviz/issues/1502>`_)
-* Removed windows warning (`#1486 <https://github.com/ros2/rviz/issues/1486>`_)
-* Contributors: Alejandro Hernández Cordero, matthias88
-
-15.1.4 (2025-06-20)
--------------------
-* Handle glTF Y-Up frame convention on mesh load (`#1482 <https://github.com/ros2/rviz/issues/1482>`_)
-* Contributors: Michel Hidalgo
-
-15.1.3 (2025-05-20)
--------------------
-* Removed unused headers from resouce retriever (`#1463 <https://github.com/ros2/rviz/issues/1463>`_)
-* feat: support both qt5 and qt6 (`#1187 <https://github.com/ros2/rviz/issues/1187>`_)
-* Contributors: Alejandro Hernández Cordero, Daisuke Nishimatsu
-
-15.1.2 (2025-05-14)
+15.0.6 (2025-09-17)
 -------------------
 
-15.1.1 (2025-05-05)
+15.0.5 (2025-08-22)
 -------------------
-* WrenchVisual::setForceColor and setTorqueColor clamp values (`#1437 <https://github.com/ros2/rviz/issues/1437>`_)
-* Missing Null Pointer Check in TrianglePolygon Constructor Leads to Crash (`#1434 <https://github.com/ros2/rviz/issues/1434>`_)
-* Contributors: Alejandro Hernández Cordero
+* Update OGRE mesh files from ROS1 RViz (`#1536 <https://github.com/ros2/rviz//issues/1536>`_) (`#1557 <https://github.com/ros2/rviz//issues/1557>`_)
+* add resourceExists check to loadEmbeddedTexture before loading texture (`#1542 <https://github.com/ros2/rviz//issues/1542>`_) (`#1550 <https://github.com/ros2/rviz//issues/1550>`_)
+* Contributors: mergify[bot]
 
-15.1.0 (2025-04-25)
+15.0.4 (2025-07-07)
 -------------------
+* Assign the geometry to the resource group "rviz_rendering" (`#1502 <https://github.com/ros2/rviz/issues/1502>`_) (`#1503 <https://github.com/ros2/rviz/issues/1503>`_)
+* Contributors: matthias88
+
+15.0.3 (2025-06-20)
+-------------------
+* Removed unused headers from resouce retriever (`#1463 <https://github.com/ros2/rviz/issues/1463>`_) (`#1464 <https://github.com/ros2/rviz/issues/1464>`_)
+* Contributors: mergify[bot]
+
+15.0.2 (2025-05-14)
+-------------------
+
+15.0.1 (2025-05-05)
+-------------------
+* WrenchVisual::setForceColor and setTorqueColor clamp values (`#1437 <https://github.com/ros2/rviz/issues/1437>`_) (`#1447 <https://github.com/ros2/rviz/issues/1447>`_)
+* Missing Null Pointer Check in TrianglePolygon Constructor Leads to Crash (`#1434 <https://github.com/ros2/rviz/issues/1434>`_) (`#1444 <https://github.com/ros2/rviz/issues/1444>`_)
+* Contributors: mergify[bot]
 
 15.0.0 (2025-04-25)
 -------------------

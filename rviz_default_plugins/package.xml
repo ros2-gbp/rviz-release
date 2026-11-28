@@ -4,7 +4,7 @@
   schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="2">
   <name>rviz_default_plugins</name>
-  <version>17.0.0</version>
+  <version>15.0.17</version>
   <description>
     Several default plugins for rviz to cover the basic functionality.
   </description>
@@ -25,18 +25,16 @@
   <author email="william@openrobotics.org">William Woodall</author>
 
   <buildtool_depend>ament_cmake_ros</buildtool_depend>
-  <buildtool_depend>ament_cmake_ros_core</buildtool_depend>
-  <buildtool_export_depend>ament_cmake_ros_core</buildtool_export_depend>
 
-  <build_depend>qt6-base-dev</build_depend>
+  <build_depend>qtbase5-dev</build_depend>
   <build_depend>rviz_ogre_vendor</build_depend>
 
   <build_export_depend>rviz_ogre_vendor</build_export_depend>
 
-  <exec_depend>libqt6-core</exec_depend>
-  <exec_depend>libqt6-gui</exec_depend>
-  <exec_depend>libqt6-opengl</exec_depend>
-  <exec_depend>libqt6-widgets</exec_depend>
+  <exec_depend>libqt5-core</exec_depend>
+  <exec_depend>libqt5-gui</exec_depend>
+  <exec_depend>libqt5-opengl</exec_depend>
+  <exec_depend>libqt5-widgets</exec_depend>
   <exec_depend>rviz_ogre_vendor</exec_depend>
 
   <depend>geometry_msgs</depend>
@@ -50,7 +48,7 @@
   <depend>point_cloud_transport</depend>
   <depend>rclcpp</depend>
   <depend>resource_retriever</depend>
-  <depend>resource_retriever_service_plugin</depend>
+  <depend>rviz_resource_interfaces</depend>
   <depend>rviz_common</depend>
   <depend>rviz_rendering</depend>
   <depend>tf2</depend>

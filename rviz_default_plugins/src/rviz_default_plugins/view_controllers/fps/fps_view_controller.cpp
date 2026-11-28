@@ -119,14 +119,13 @@ void FPSViewController::handleMouseEvent(rviz_common::ViewportMouseEvent & event
 void FPSViewController::setCursorStatus(rviz_common::ViewportMouseEvent & event)
 {
   if (event.shift()) {
-    setStatus(QStringLiteral("<b>Left-Click:</b> Move X/Y.  <b>Right-Click:</b> Move Z."));
+    setStatus("<b>Left-Click:</b> Move X/Y.  <b>Right-Click:</b> Move Z.");
   } else {
     setStatus(
-      QStringLiteral(
-        "<b>Left-Click:</b> Rotate.  "
-        "<b>Middle-Click:</b> Move X/Y.  "
-        "<b>Right-Click:</b> Zoom.  "
-        "<b>Shift:</b> More options."));
+      "<b>Left-Click:</b> Rotate.  "
+      "<b>Middle-Click:</b> Move X/Y.  "
+      "<b>Right-Click:</b> Zoom.  "
+      "<b>Shift:</b> More options.");
   }
 }
 
@@ -209,7 +208,7 @@ void FPSViewController::mimic(rviz_common::ViewController * source_view)
   setPropertiesFromCamera(source_view->getCamera());
 }
 
-void FPSViewController::update(std::chrono::nanoseconds dt, std::chrono::nanoseconds ros_dt)
+void FPSViewController::update(float dt, float ros_dt)
 {
   FramePositionTrackingViewController::update(dt, ros_dt);
   updateCamera();

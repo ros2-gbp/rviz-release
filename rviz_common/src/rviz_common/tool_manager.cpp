@@ -36,7 +36,7 @@
 
 #include <QKeyEvent>  // NOLINT: cpplint is unable to handle the include order here
 #include <QKeySequence>  // NOLINT: cpplint is unable to handle the include order here
-#include <QRegularExpression>  // NOLINT: cpplint is unable to handle the include order here
+#include <QRegExp>  // NOLINT: cpplint is unable to handle the include order here
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
 #include "rviz_common/logging.hpp"
@@ -54,7 +54,7 @@ using rviz_common::properties::PropertyTreeModel;
 
 QString addSpaceToCamelCase(QString input)
 {
-  QRegularExpression re = QRegularExpression("([A-Z])([a-z]*)");
+  QRegExp re = QRegExp("([A-Z])([a-z]*)");
   input.replace(re, " \\1\\2");
   return input.trimmed();
 }
@@ -138,7 +138,7 @@ bool ToolManager::toKey(QString const & str, uint & key)
 
   // We should only working with a single key here
   if (seq.count() == 1) {
-    key = seq[0].toCombined();
+    key = seq[0];
     return true;
   } else {
     return false;
@@ -155,7 +155,7 @@ int ToolManager::handleChar(QKeyEvent * event, RenderPanel * panel)
 
   // check if the incoming key triggers the activation of another tool
   Tool * tool = nullptr;
-  if (shortkey_to_tool_map_.contains(event->key())) {
+  if (shortkey_to_tool_map_.find(event->key()) != shortkey_to_tool_map_.end()) {
     tool = shortkey_to_tool_map_[event->key()];
   }
 

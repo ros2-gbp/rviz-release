@@ -32,15 +32,15 @@
 #ifndef RVIZ_COMMON__VISUALIZATION_MANAGER_HPP_
 #define RVIZ_COMMON__VISUALIZATION_MANAGER_HPP_
 
+#include <chrono>
+#include <deque>
 #include <memory>
 
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
 #include "rclcpp/clock.hpp"
-#include "rclcpp/duration.hpp"
 #include "rclcpp/time.hpp"
-
-namespace rclcpp {namespace executors {class EventsCBGExecutor;}}
+#include "tf2_ros/transform_listener.h"
 
 #include "rviz_common/bit_allocator.hpp"
 #include "rviz_common/config.hpp"
@@ -99,10 +99,9 @@ public:
   /**
    * Creates managers and sets up global properties.
    * \param render_panel a pointer to the main render panel widget of the app.
-   * \param ros_node_abstraction a weak pointer to the ROS node abstraction used by rviz.
    * \param wm a pointer to the window manager (which is really just a
    *   VisualizationFrame, the top-level container widget of rviz).
-   * \param clock the clock used by rviz.
+   * \param tf a pointer to tf::TransformListener which will be internally used by FrameManager.
    */
   explicit VisualizationManager(
     RenderPanel * render_panel,
@@ -274,10 +273,6 @@ public:
   /// Return a factory for creating Display subclasses based on a class id string.
   DisplayFactory * getDisplayFactory() const override;
 
-  /// Update the set of message types supported by the given display class id.
-  void updatePluginMessageTypes(
-    const QString & class_id, const QSet<QString> & message_types) override;
-
   /// Return the display tree model.
   properties::PropertyTreeModel * getDisplayTreeModel() const;
 
@@ -326,8 +321,8 @@ protected Q_SLOTS:
    * This is the central place where update() is called on most rviz objects.
    * Display objects, the FrameManager, the current ViewController, the
    * SelectionManager, PropertyManager.
-   * Also spins the executor, so any pending ROS callbacks get called from
-   * here as well.
+   * Also calls ros::spinOnce(), so any callbacks on the global CallbackQueue
+   * get called from here as well.
    *
    * It is called at 30Hz from the update timer.
    */
@@ -373,12 +368,12 @@ protected:
   rclcpp::Time ros_time_begin_;
   std::chrono::system_clock::duration wall_clock_elapsed_;
   // TODO(wjwwood): replace with rclcpp::Duration when available
-  rclcpp::Duration ros_time_elapsed_;
+  uint64_t ros_time_elapsed_;
 
   rviz_common::properties::ColorProperty * background_color_property_;
 
-  std::chrono::nanoseconds time_update_timer_;
-  std::chrono::nanoseconds frame_update_timer_;
+  float time_update_timer_;
+  float frame_update_timer_;
 
   std::shared_ptr<rviz_common::interaction::HandlerManagerIface> handler_manager_;
   std::shared_ptr<rviz_common::interaction::SelectionManagerIface> selection_manager_;
@@ -407,7 +402,7 @@ private:
   uint32_t default_visibility_bit_;
   BitAllocator visibility_bit_allocator_;
   QString help_path_;
-  std::shared_ptr<rclcpp::executors::EventsCBGExecutor> executor_;
+  rclcpp::executors::SingleThreadedExecutor::SharedPtr executor_;
   ros_integration::RosNodeAbstractionIface::WeakPtr rviz_ros_node_;
   rviz_common::transformation::TransformationManager * transformation_manager_;
 };

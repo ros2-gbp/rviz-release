@@ -37,9 +37,7 @@
 #include <memory>
 #include <string>
 
-#include <rclcpp/executors/single_threaded_executor.hpp>
-#include <rclcpp/subscription.hpp>
-#include <rclcpp/time.hpp>
+#include <rclcpp/rclcpp.hpp>
 #include <rviz_common/ros_topic_display.hpp>
 #include <rviz_common/properties/bool_property.hpp>
 #include <rviz_common/properties/int_property.hpp>
@@ -106,7 +104,7 @@ public:
 
   void load(const rviz_common::Config & config) override;
 
-  void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt) override;
+  void update(float wall_dt, float ros_dt) override;
 
 private Q_SLOTS:
   // Helper function to apply color and alpha to all visuals.

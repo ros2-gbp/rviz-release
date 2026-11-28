@@ -164,17 +164,18 @@ void OrbitViewController::handleMouseEvent(rviz_common::ViewportMouseEvent & eve
 void OrbitViewController::setShiftOrbitStatus()
 {
   setStatus(
-    QStringLiteral("<b>Left-Click:</b> Move X/Y.  <b>Right-Click/Mouse Wheel:</b> Move Z."));
+    "<b>Left-Click:</b> Move X/Y.  "
+    "<b>Right-Click:</b> Move Z.  "
+    "<b>Mouse Wheel:</b> Zoom.");
 }
 
 void OrbitViewController::setDefaultOrbitStatus()
 {
   setStatus(
-    QStringLiteral(
-      "<b>Left-Click:</b> Rotate.  "
-      "<b>Middle-Click:</b> Move X/Y.  "
-      "<b>Right-Click/Mouse Wheel:</b> Zoom.  "
-      "<b>Shift:</b> More options."));
+    "<b>Left-Click:</b> Rotate.  "
+    "<b>Middle-Click:</b> Move X/Y.  "
+    "<b>Right-Click/Mouse Wheel:</b> Zoom.  "
+    "<b>Shift:</b> More options.");
 }
 
 bool OrbitViewController::setMouseMovementFromEvent(
@@ -291,7 +292,7 @@ rviz_common::FocalPointStatus OrbitViewController::getFocalPointStatus()
   return {true, focal_point_property_->getVector()};
 }
 
-void OrbitViewController::update(std::chrono::nanoseconds dt, std::chrono::nanoseconds ros_dt)
+void OrbitViewController::update(float dt, float ros_dt)
 {
   rviz_common::FramePositionTrackingViewController::update(dt, ros_dt);
   updateCamera();

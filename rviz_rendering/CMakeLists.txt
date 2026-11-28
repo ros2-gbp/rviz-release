@@ -2,9 +2,11 @@ cmake_minimum_required(VERSION 3.10)
 
 project(rviz_rendering)
 
-# The C++ standard (C++20) is provided by ament_cmake_ros_core via the
-# ament_cmake_ros_core::ament_ros_defaults interface target, which is linked
-# PUBLIC into the rviz_rendering target below (and thus propagated to consumers).
+# Default to C++17
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+endif()
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic -Wnon-virtual-dtor -Woverloaded-virtual)
@@ -26,13 +28,12 @@ else()
 endif()
 
 find_package(ament_cmake_ros REQUIRED)
-find_package(ament_cmake_ros_core REQUIRED)
 
 # do find_package(rviz_ogre_vendor) first to make sure the custom OGRE is found
 find_package(rviz_ogre_vendor REQUIRED)
-find_package(assimp REQUIRED)
+find_package(rviz_assimp_vendor REQUIRED)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets)
+find_package(Qt5 REQUIRED COMPONENTS Widgets)
 
 find_package(ament_index_cpp REQUIRED)
 find_package(eigen3_cmake_module REQUIRED)
@@ -40,29 +41,29 @@ find_package(Eigen3 REQUIRED)
 find_package(resource_retriever REQUIRED)
 
 # TODO(wjwwood): this block is to setup the windeployqt tool, could be removed later.
-if(Qt6_FOUND AND WIN32 AND TARGET Qt6::qmake AND NOT TARGET Qt6::windeployqt)
-  get_target_property(_qt_qmake_location Qt6::qmake IMPORTED_LOCATION)
+if(Qt5_FOUND AND WIN32 AND TARGET Qt5::qmake AND NOT TARGET Qt5::windeployqt)
+  get_target_property(_qt5_qmake_location Qt5::qmake IMPORTED_LOCATION)
 
   execute_process(
-    COMMAND "${_qt_qmake_location}" -query Qt6_INSTALL_PREFIX
+    COMMAND "${_qt5_qmake_location}" -query QT_INSTALL_PREFIX
     RESULT_VARIABLE return_code
-    OUTPUT_VARIABLE qt_install_prefix
+    OUTPUT_VARIABLE qt5_install_prefix
     OUTPUT_STRIP_TRAILING_WHITESPACE
   )
 
-  set(imported_location "${qt_install_prefix}/bin/windeployqt.exe")
+  set(imported_location "${qt5_install_prefix}/bin/windeployqt.exe")
 
   if(EXISTS ${imported_location})
-    add_executable(Qt6::windeployqt IMPORTED)
+    add_executable(Qt5::windeployqt IMPORTED)
 
-    set_target_properties(Qt6::windeployqt PROPERTIES
+    set_target_properties(Qt5::windeployqt PROPERTIES
       IMPORTED_LOCATION ${imported_location}
     )
   endif()
 endif()
 
 # These need to be added in the add_library() call
-qt_wrap_cpp(rviz_rendering_moc_files include/rviz_rendering/render_window.hpp)
+qt5_wrap_cpp(rviz_rendering_moc_files include/rviz_rendering/render_window.hpp)
 
 add_library(rviz_rendering SHARED
   ${rviz_rendering_moc_files}
@@ -99,8 +100,7 @@ add_library(rviz_rendering SHARED
 )
 
 target_link_libraries(rviz_rendering PUBLIC
-  ament_cmake_ros_core::ament_ros_defaults
-  Qt6::Widgets
+  Qt5::Widgets
   rviz_ogre_vendor::OgreMain
   rviz_ogre_vendor::OgreOverlay
 )
@@ -127,11 +127,14 @@ target_include_directories(rviz_rendering
 target_compile_definitions(rviz_rendering PRIVATE "RVIZ_RENDERING_BUILDING_LIBRARY")
 
 ament_export_dependencies(
-  ament_cmake_ros_core
   Eigen3
-  Qt6
+  Qt5
   rviz_ogre_vendor
 )
+
+# Export old-style CMake variables
+ament_export_include_directories("include/${PROJECT_NAME}")
+ament_export_libraries(rviz_rendering)
 
 # Export modern CMake targets
 ament_export_targets(rviz_rendering)
@@ -191,7 +194,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 
@@ -203,7 +206,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 
@@ -215,7 +218,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 
@@ -227,7 +230,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 
@@ -239,7 +242,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 
@@ -251,7 +254,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 
@@ -264,7 +267,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreOverlay
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets
+      Qt5::Widgets
     )
   endif()
 
@@ -276,7 +279,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 
@@ -288,7 +291,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 
@@ -300,7 +303,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 
@@ -312,7 +315,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 
@@ -324,7 +327,7 @@ if(BUILD_TESTING)
       rviz_ogre_vendor::OgreMain
       rviz_rendering
       rviz_rendering_test_utils
-      Qt6::Widgets  # explicitly do this for include directories (not necessary for external use)
+      Qt5::Widgets  # explicitly do this for include directories (not necessary for external use)
     )
   endif()
 endif()

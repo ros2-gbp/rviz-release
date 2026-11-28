@@ -35,7 +35,6 @@
 
 #include <chrono>
 #include <deque>
-#include <filesystem>
 #include <map>
 #include <string>
 
@@ -358,10 +357,6 @@ protected Q_SLOTS:
   void
   reset();
 
-  // Destroy panel
-  void
-  onPanelDeleted(QObject * dock);
-
   // TODO(wjwwood): figure out if this is needed
   /// Handle event when the help dialog is closed.
   void
@@ -480,7 +475,7 @@ protected:
 
   VisualizationManager * manager_;
 
-  std::filesystem::path package_path_;
+  std::string package_path_;
   QString help_path_;
   QString splash_path_;
 
@@ -492,6 +487,7 @@ protected:
   QActionGroup * toolbar_actions_;
   std::map<QAction *, Tool *> action_to_tool_map_;
   std::map<Tool *, QAction *> tool_to_action_map_;
+  bool show_choose_new_master_option_;
 
   QToolButton * hide_left_dock_button_;
   QToolButton * hide_right_dock_button_;

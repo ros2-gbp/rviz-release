@@ -35,9 +35,8 @@
 
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
-#include "tf2_ros/buffer.hpp"
+#include "tf2_ros/buffer.h"
 
-#include "rviz_common/logging.hpp"
 #include "rviz_common/properties/int_property.hpp"
 #include "rviz_common/properties/status_property.hpp"
 #include "rviz_common/transformation/transformation_manager.hpp"
@@ -118,7 +117,7 @@ void LaserScanDisplay::processMessage(sensor_msgs::msg::LaserScan::ConstSharedPt
   }
 }
 
-void LaserScanDisplay::update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt)
+void LaserScanDisplay::update(float wall_dt, float ros_dt)
 {
   if (transformer_guard_->checkTransformer()) {
     point_cloud_common_->update(wall_dt, ros_dt);

@@ -37,10 +37,7 @@
 
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
-#include "rclcpp/clock.hpp"
-
 #include "rviz_common/display_context.hpp"
-#include "rviz_common/frame_manager_iface.hpp"
 #include "rviz_common/panel_dock_widget.hpp"
 #include "rviz_common/viewport_mouse_event.hpp"
 #include "rviz_common/window_manager_interface.hpp"
@@ -63,8 +60,6 @@ public:
   MOCK_CONST_METHOD0(getFixedFrame, QString());
   MOCK_CONST_METHOD0(getFrameCount, uint64_t());
   MOCK_CONST_METHOD0(getDisplayFactory, rviz_common::DisplayFactory * ());
-  MOCK_METHOD2(
-    updatePluginMessageTypes, void(const QString & class_id, const QSet<QString> & message_types));
   MOCK_CONST_METHOD0(
     getRosNodeAbstraction, rviz_common::ros_integration::RosNodeAbstractionIface::WeakPtr());
 

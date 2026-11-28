@@ -79,7 +79,7 @@ bool Tool::accessAllKeys() const
   return access_all_keys_;
 }
 
-void Tool::update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt)
+void Tool::update(float wall_dt, float ros_dt)
 {
   (void) wall_dt;
   (void) ros_dt;
@@ -170,8 +170,5 @@ void Tool::setStatus(const QString & message)
     context_->setStatus(message);
   }
 }
-
-void Tool::onInitialize()
-{}
 
 }  // namespace rviz_common

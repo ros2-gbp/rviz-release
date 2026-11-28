@@ -42,7 +42,6 @@
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "rclcpp/clock.hpp"
-#include "rclcpp/time.hpp"
 #include "std_msgs/msg/float32.hpp"
 
 #include "rviz_common/display.hpp"
@@ -143,9 +142,7 @@ void FrameManager::syncTime(rclcpp::Time time)
       if (clock_->now() >= time) {
         sync_delta_ = (clock_->now() - time).nanoseconds();
       } else {
-        // Timestamp is in the future; clamp delta to zero to avoid
-        // producing a sync_time_ ahead of the clock.
-        sync_delta_ = 0;
+        setSyncMode(SyncApprox);
       }
       break;
   }
@@ -286,13 +283,8 @@ bool FrameManager::transformHasProblems(
     return false;
   }
 
-  std::string fixed_frame_copy;
-  {
-    std::lock_guard<std::mutex> lock(cache_mutex_);
-    fixed_frame_copy = fixed_frame_;
-  }
   return !transformer_->canTransform(
-    fixed_frame_copy, frame, transformation::tf2_helpers::toTf2TimePoint(time), &error);
+    fixed_frame_, frame, transformation::tf2_helpers::toTf2TimePoint(time), &error);
 }
 
 const std::string & FrameManager::getFixedFrame()

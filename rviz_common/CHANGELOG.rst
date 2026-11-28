@@ -2,201 +2,84 @@
 Changelog for package rviz_common
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-17.0.0 (2026-11-24)
--------------------
-* Remove ROS 1 leftovers (`#1930 <https://github.com/ros2/rviz/issues/1930>`_)
-* Fix use-after-free when removing displays (emit displayRemoved before beginRemove) (`#1925 <https://github.com/ros2/rviz/issues/1925>`_)
-* Fix out of bounds write in MockSelectionRenderer and add selection tests (`#1928 <https://github.com/ros2/rviz/issues/1928>`_)
-* Add -fpch-preprocess for GCC so ccache can cache PCH-using compiles (`#1911 <https://github.com/ros2/rviz/issues/1911>`_)
-* Fix update timer thresholds in VisualizationManager::onUpdate (`#1897 <https://github.com/ros2/rviz/issues/1897>`_)
-* Precompile common Qt6/std headers in rviz_common (`#1908 <https://github.com/ros2/rviz/issues/1908>`_)
-* Folloup imcompatible QoS (`#1894 <https://github.com/ros2/rviz/issues/1894>`_)
-* Contributors: Akhmad, Alejandro Hernández Cordero, Michael Carroll, Tony Najjar
+15.0.17 (2026-11-28)
+--------------------
+* Fix out-of-bounds reads in DepthCloud display (backport `#1942 <https://github.com/ros2/rviz/issues/1942>`_) (`#1958 <https://github.com/ros2/rviz/issues/1958>`_)
+* Remove commented-out tf2_ros/message_filter.h include (`#1944 <https://github.com/ros2/rviz/issues/1944>`_) (`#1950 <https://github.com/ros2/rviz/issues/1950>`_)
+* Contributors: mergify[bot]
 
-16.0.4 (2026-10-09)
--------------------
-* Report incompatible QoS in message filter displays (`#1837 <https://github.com/ros2/rviz/issues/1837>`_)
-* Fix Invoke deprecation (`#1892 <https://github.com/ros2/rviz/issues/1892>`_)
-* Restore keyboard shortcuts after camera interaction (`#1891 <https://github.com/ros2/rviz/issues/1891>`_)
-* Remove old CMake export calls (`#1889 <https://github.com/ros2/rviz/issues/1889>`_)
-* Removed _buf_cpu topic from Image display selection (`#1820 <https://github.com/ros2/rviz/issues/1820>`_)
-* perf: use EventsCBGExecutor in visualization manager (`#1874 <https://github.com/ros2/rviz/issues/1874>`_)
-* Granular includes and include what you use (`#1854 <https://github.com/ros2/rviz/issues/1854>`_)
-* Remove unused point_idx variable (`#1856 <https://github.com/ros2/rviz/issues/1856>`_)
-* Minor cleanups (`#1848 <https://github.com/ros2/rviz/issues/1848>`_)
-* Contributors: Alejandro Hernández Cordero, Dylan Gallagher, Miko Parkkinen, Skyler Medeiros, Tanish Jain, mosfet80
+15.0.16 (2026-11-24)
+--------------------
 
-16.0.3 (2026-09-02)
--------------------
-* Removed Qt5 dependency (`#1847 <https://github.com/ros2/rviz/issues/1847>`_)
-* Fix implicit narrowing in tf2 time conversion (`#1834 <https://github.com/ros2/rviz/issues/1834>`_)
-* Cleanup headers (`#1829 <https://github.com/ros2/rviz/issues/1829>`_)
-* Optimize rclcpp headers (`#1824 <https://github.com/ros2/rviz/issues/1824>`_)
-* Fix tinyxml link error (`#1817 <https://github.com/ros2/rviz/issues/1817>`_)
-* Removed windows warning (`#1819 <https://github.com/ros2/rviz/issues/1819>`_)
-* Optimize include headers (`#1799 <https://github.com/ros2/rviz/issues/1799>`_)
-* Moved implementation to cpp (`#1798 <https://github.com/ros2/rviz/issues/1798>`_)
-* Contributors: Alejandro Hernández Cordero, ktyang512
+15.0.15 (2026-09-02)
+--------------------
 
-16.0.2 (2026-07-14)
--------------------
-* SelectionHandler::registerHandle() handle null pointer (`#1710 <https://github.com/ros2/rviz/issues/1710>`_)
-* Modernize rviz_common to C++20 (`#1787 <https://github.com/ros2/rviz/issues/1787>`_)
-* Refactor panel deletion logic in VisualizationFrame to prevent issues during bulk-clearing (`#1789 <https://github.com/ros2/rviz/issues/1789>`_)
-* Contributors: Alejandro Hernández Cordero, Tony Najjar
+15.0.14 (2026-07-14)
+--------------------
+* Refactor panel deletion logic in VisualizationFrame to prevent issue during bulk-clearing (backport `#1789 <https://github.com/ros2/rviz/issues/1789>`_) (`#1791 <https://github.com/ros2/rviz/issues/1791>`_)
+* Contributors: mergify[bot]
 
-16.0.1 (2026-06-11)
--------------------
-* Fix disabled displays (addresses `#1773 <https://github.com/ros2/rviz/issues/1773>`_) (`#1774 <https://github.com/ros2/rviz/issues/1774>`_)
-* QosProfileProperty Destructor (`#1715 <https://github.com/ros2/rviz/issues/1715>`_)
-* SelectionManager::select Function Not Returning Empty Selection Result for Invalid Coordinates (`#1713 <https://github.com/ros2/rviz/issues/1713>`_)
-* Removed deprecated API (`#1731 <https://github.com/ros2/rviz/issues/1731>`_)
-* Removed unused code in render_window.cpp (`#1722 <https://github.com/ros2/rviz/issues/1722>`_)
-* Removed URDF dependency in rviz_common (`#1723 <https://github.com/ros2/rviz/issues/1723>`_)
-* Fixed Qcolor deprecation (`#1725 <https://github.com/ros2/rviz/issues/1725>`_)
-* Contributors: Alejandro Hernández Cordero, Tom Moore
+15.0.13 (2026-06-12)
+--------------------
+* Fix disabled displays (addresses `#1773 <https://github.com/ros2/rviz/issues/1773>`_) (`#1774 <https://github.com/ros2/rviz/issues/1774>`_) (`#1777 <https://github.com/ros2/rviz/issues/1777>`_)
+* SelectionManager::select Function Not Returning Empty Selection Result for Invalid Coordinates (`#1713 <https://github.com/ros2/rviz/issues/1713>`_) (`#1769 <https://github.com/ros2/rviz/issues/1769>`_)
+* Contributors: mergify[bot]
 
-16.0.0 (2026-05-06)
+15.0.12 (2026-02-24)
+--------------------
+* Fix setHidden regression in PropertyTreeWidget (`#1667 <https://github.com/ros2/rviz/issues/1667>`_) (`#1668 <https://github.com/ros2/rviz/issues/1668>`_)
+* Add topic name filtering when adding new visualizations (`#1662 <https://github.com/ros2/rviz/issues/1662>`_) (`#1663 <https://github.com/ros2/rviz/issues/1663>`_)
+* use QPointer in QTimer::singleShot to prevent use-after-free (`#1657 <https://github.com/ros2/rviz/issues/1657>`_) (`#1658 <https://github.com/ros2/rviz/issues/1658>`_)
+* Contributors: mergify[bot]
+
+15.0.11 (2025-12-17)
+--------------------
+* Fix crash with no tools (`#1639 <https://github.com/ros2/rviz/issues/1639>`_) (`#1640 <https://github.com/ros2/rviz/issues/1640>`_)
+* Contributors: mergify[bot]
+
+15.0.10 (2025-11-28)
+--------------------
+
+15.0.9 (2025-11-07)
+-------------------
+* Removed duplicated forward class declaration (`#1602 <https://github.com/ros2/rviz//issues/1602>`_) (`#1612 <https://github.com/ros2/rviz//issues/1612>`_)
+* Contributors: mergify[bot]
+
+15.0.8 (2025-10-20)
 -------------------
 
-15.2.2 (2026-04-24)
+15.0.7 (2025-09-26)
 -------------------
-* Use rosdep keys that select Qt5 or Qt6 by platform (`#1720 <https://github.com/ros2/rviz/issues/1720>`_)
-* Contributors: Shane Loretz
+* fix crash (`#1587 <https://github.com/ros2/rviz/issues/1587>`_) (`#1588 <https://github.com/ros2/rviz/issues/1588>`_)
+* Contributors: mergify[bot]
 
-15.2.1 (2026-04-24)
+15.0.6 (2025-09-17)
 -------------------
-* Compressed Image Display (`#1288 <https://github.com/ros2/rviz//issues/1288>`_)
-* fix: Fixed compilation on MSVC 2022 (`#1706 <https://github.com/ros2/rviz//issues/1706>`_)
-* Contributors: Janosch Machowinski, Matthew Foran
+* add ros action property (`#1549 <https://github.com/ros2/rviz/issues/1549>`_) (`#1576 <https://github.com/ros2/rviz/issues/1576>`_)
+* Contributors: mergify[bot]
 
-15.2.0 (2026-05-15)
+15.0.5 (2025-08-22)
 -------------------
-* Removed Qt6 warnings (`#1704 <https://github.com/ros2/rviz/issues/1704>`_)
-* Fixed regresion is RHEL (`#1703 <https://github.com/ros2/rviz/issues/1703>`_)
+
+15.0.4 (2025-07-07)
+-------------------
+* Postpone hiding of properties until insertion into model is finished (`#1508 <https://github.com/ros2/rviz/issues/1508>`_) (`#1520 <https://github.com/ros2/rviz/issues/1520>`_)
+* Don't hide rows of properties not within the model (`#1507 <https://github.com/ros2/rviz/issues/1507>`_) (`#1517 <https://github.com/ros2/rviz/issues/1517>`_)
+* Remove redundant check (`#1506 <https://github.com/ros2/rviz/issues/1506>`_) (`#1511 <https://github.com/ros2/rviz/issues/1511>`_)
 * Contributors: Alejandro Hernández Cordero
 
-15.1.20 (2026-04-14)
---------------------
-
-* Remove warnings (`#1693 <https://github.com/ros2/rviz/issues/1693>`_)
-* Link against ``GTest::gmock`` target (`#1699 <https://github.com/ros2/rviz/issues/1699>`_)
-* Reduce ``QFile`` dependency (`#1652 <https://github.com/ros2/rviz/issues/1652>`_)
-
-* Contributors: Alejandro Hernández Cordero, Shane Loretz
-
-15.1.19 (2026-03-24)
---------------------
-* Use new ROSIDL aggregate CMake target (`#1688 <https://github.com/ros2/rviz/issues/1688>`_)
-* Fix Qt version resolution when both Qt5 and Qt6 are installed - CMake defaults to ascending resolution and Qt5 will be found when Qt6 is desired (Rolling, L-Turtle, and beyond). (`#1689 <https://github.com/ros2/rviz/issues/1689>`_)
-* Cleanups in rviz_common (`#1686 <https://github.com/ros2/rviz/issues/1686>`_)
-* Add tests for shallow and deep copy in Config (`#1682 <https://github.com/ros2/rviz/issues/1682>`_)
-* Build performance optimizations for rviz_common (`#1677 <https://github.com/ros2/rviz/issues/1677>`_)
-* Contributors: Alejandro Hernández Cordero, Emerson Knapp, Michael Carroll, Nathan Brooks, Oscmoar07
-
-15.1.18 (2026-02-25)
---------------------
-* Use get_package_share_path (`#1671 <https://github.com/ros2/rviz/issues/1671>`_)
-* Contributors: Alejandro Hernández Cordero
-
-15.1.17 (2026-02-24)
---------------------
-* Fix setHidden regression in PropertyTreeWidget (`#1667 <https://github.com/ros2/rviz/issues/1667>`_)
-* Add topic name filtering when adding new visualizations (`#1662 <https://github.com/ros2/rviz/issues/1662>`_)
-* use QPointer in QTimer::singleShot to prevent use-after-free (`#1657 <https://github.com/ros2/rviz/issues/1657>`_)
-* Contributors: Mateusz Żak, Matteo Princisgh, t0k0shi
-
-15.1.16 (2026-01-13)
---------------------
-* Fix Not loading plugins due to incorrect package path (`#1651 <https://github.com/ros2/rviz/issues/1651>`_)
-* Contributors: Alejandro Hernández Cordero
-
-15.1.15 (2025-12-23)
---------------------
-* Updated deprecated ament_index_cpp API (`#1647 <https://github.com/ros2/rviz/issues/1647>`_)
-* Contributors: Alejandro Hernández Cordero
-
-15.1.14 (2025-12-17)
---------------------
-* Fix crash with no tools (`#1639 <https://github.com/ros2/rviz/issues/1639>`_)
-* Use qt6 as the default dependency from rosdep (`#1635 <https://github.com/ros2/rviz/issues/1635>`_)
-* Pointcloud2 display set QoS to best effort (`#1621 <https://github.com/ros2/rviz/issues/1621>`_)
-* Contributors: Alejandro Hernández Cordero, David V. Lu!!
-
-15.1.13 (2025-11-28)
---------------------
-
-15.1.12 (2025-11-07)
---------------------
-* Cleanup deprecated code (`#1619 <https://github.com/ros2/rviz//issues/1619>`_)
-* Removed support for yaml-cpp lower than 0.5 (`#1605 <https://github.com/ros2/rviz//issues/1605>`_)
-* Removed duplicated forward class declaration (`#1602 <https://github.com/ros2/rviz//issues/1602>`_)
-* resolved TODO in visualization manager (`#1603 <https://github.com/ros2/rviz//issues/1603>`_)
-* Contributors: Alejandro Hernández Cordero, mini-1235
-
-15.1.11 (2025-10-20)
---------------------
-* Fix incorrect Qt signal connection in combo box (`#1596 <https://github.com/ros2/rviz/issues/1596>`_)
-* Removed tinyxml2_vendor dependency (`#1591 <https://github.com/ros2/rviz/issues/1591>`_)
-* Replace QRegExp with QRegularExpression to support Qt6 (`#1592 <https://github.com/ros2/rviz/issues/1592>`_)
-* Contributors: Alejandro Hernández Cordero, mini-1235
-
-15.1.10 (2025-09-26)
---------------------
-* fix crash (`#1587 <https://github.com/ros2/rviz/issues/1587>`_)
-* added option to change filemode (`#1537 <https://github.com/ros2/rviz/issues/1537>`_)
-* Removed deprecation warning in tf2 (`#1585 <https://github.com/ros2/rviz/issues/1585>`_)
-* Std chrono update in default plugins (`#1579 <https://github.com/ros2/rviz/issues/1579>`_)
-* Contributors: Alejandro Hernández Cordero, Joshua Supratman, Mark Johnson, nelson
-
-15.1.9 (2025-09-04)
+15.0.3 (2025-06-20)
 -------------------
-* Removed deprecations (`#1556 <https://github.com/ros2/rviz/issues/1556>`_)
-* rviz common ros service property (`#1548 <https://github.com/ros2/rviz/issues/1548>`_)
-* add ros action property (`#1549 <https://github.com/ros2/rviz/issues/1549>`_)
-* Contributors: Alejandro Hernández Cordero, Joshua Supratman
+* Config::mapGetBool causes segmentation fault when value_out is nullptr (`#1471 <https://github.com/ros2/rviz/issues/1471>`_) (`#1479 <https://github.com/ros2/rviz/issues/1479>`_)
+* Contributors: mergify[bot]
 
-15.1.8 (2025-08-22)
--------------------
-* Deprecates update(float, float) methods and provides update(std::chrono::duration, std::chrono::duration) replacements. (`#1533 <https://github.com/ros2/rviz//issues/1533>`_)
-* Contributors: Mark Johnson
-
-15.1.7 (2025-07-25)
--------------------
-* Replace deprecated tf2_ros headers (`#1529 <https://github.com/ros2/rviz/issues/1529>`_)
-* Postpone hiding of properties until insertion into model is finished (`#1508 <https://github.com/ros2/rviz/issues/1508>`_)
-* Contributors: Alejandro Hernández Cordero
-
-15.1.6 (2025-07-01)
--------------------
-* Don't hide rows of properties not within the model (`#1507 <https://github.com/ros2/rviz/issues/1507>`_)
-* Remove redundant check (`#1506 <https://github.com/ros2/rviz/issues/1506>`_)
-* Fix panel deletion (`#1037 <https://github.com/ros2/rviz/issues/1037>`_)
-* Contributors: Alejandro Hernández Cordero
-
-15.1.5 (2025-06-27)
+15.0.2 (2025-05-14)
 -------------------
 
-15.1.4 (2025-06-20)
+15.0.1 (2025-05-05)
 -------------------
-* Config::mapGetBool causes segmentation fault when value_out is nullptr (`#1471 <https://github.com/ros2/rviz/issues/1471>`_)
-* Contributors: Alejandro Hernández Cordero
-
-15.1.3 (2025-05-20)
--------------------
-* feat: support both qt5 and qt6 (`#1187 <https://github.com/ros2/rviz/issues/1187>`_)
-* Contributors: Daisuke Nishimatsu
-
-15.1.2 (2025-05-14)
--------------------
-
-15.1.1 (2025-05-05)
--------------------
-* Fixed crash when a resource is not available (`#1455 <https://github.com/ros2/rviz/issues/1455>`_)
-* Contributors: Alejandro Hernández Cordero
-
-15.1.0 (2025-04-25)
--------------------
+* Fixed crash when a resource is not available (`#1455 <https://github.com/ros2/rviz/issues/1455>`_) (`#1456 <https://github.com/ros2/rviz/issues/1456>`_)
+* Contributors: mergify[bot]
 
 15.0.0 (2025-04-25)
 -------------------

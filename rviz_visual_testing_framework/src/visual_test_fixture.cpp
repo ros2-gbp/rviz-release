@@ -29,39 +29,14 @@
 
 #include "rviz_visual_testing_framework/visual_test_fixture.hpp"
 
-#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include <QApplication>  // NOLINT
-#include <QDir>  // NOLINT
-#include <QLocale>  // NOLINT
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
 #include "rviz_common/ros_integration/ros_client_abstraction.hpp"
-#include "ament_index_cpp/get_package_share_path.hpp"
-
-#include "rviz_visual_testing_framework/internal/executor.hpp"
-#include "rviz_visual_testing_framework/internal/visual_test.hpp"
-#include "rviz_visual_testing_framework/internal/display_handler.hpp"
-#include "rviz_visual_testing_framework/page_objects/base_page_object.hpp"
-
-VisualTestFixture::VisualTestFixture()
-{
-  test_name_ = ::testing::UnitTest::GetInstance()->current_test_info()->name();
-  executor_ = std::make_shared<Executor>();
-  src_directory_path_ = std::string(_SRC_DIR_PATH);
-  build_directory_path_ = std::string(_BUILD_DIR_PATH);
-  visual_test_ = std::make_unique<VisualTest>(
-    visualizer_app_, executor_, src_directory_path_, build_directory_path_);
-  all_display_ids_vector_ = std::make_shared<std::vector<int>>();
-  display_handler_ = std::make_unique<DisplayHandler>(executor_, all_display_ids_vector_);
-
-  visual_test_->setCamera();
-}
-
-VisualTestFixture::~VisualTestFixture() = default;
+#include "ament_index_cpp/get_package_share_directory.hpp"
 
 void VisualTestFixture::SetUpTestCase()
 {
@@ -80,21 +55,20 @@ void VisualTestFixture::SetUpTestCase()
 
   visualizer_app_->init(argc, argv);
 
-  std::filesystem::path package_share_directory =
-    ament_index_cpp::get_package_share_path(
-      "rviz_visual_testing_framework");
+  std::string package_share_directory = ament_index_cpp::get_package_share_directory(
+    "rviz_visual_testing_framework");
   if (VisualTest::generateReferenceImages()) {
     visualizer_app_->loadConfig(
       QDir::toNativeSeparators(
         QString::fromStdString(
-          (package_share_directory / "config" /
-          "visual_tests_default_config.rviz").string())));
+          package_share_directory +
+          "/config/visual_tests_default_config.rviz")));
   } else {
     visualizer_app_->loadConfig(
       QDir::toNativeSeparators(
         QString::fromStdString(
-          (package_share_directory / "config" /
-          "visual_tests_test_image_config.rviz").string())));
+          package_share_directory +
+          "/config/visual_tests_test_image_config.rviz")));
   }
 }
 
@@ -183,11 +157,6 @@ void VisualTestFixture::assertMainWindowIdentity(Ogre::String image_name)
   captureMainWindow(image_name);
   startApplication();
   visual_test_->assertVisualIdentity(image_name);
-}
-
-void VisualTestFixture::addDisplayHelper(std::shared_ptr<BasePageObject> page_object)
-{
-  display_handler_->addDisplayHelper(page_object);
 }
 
 void VisualTestFixture::startApplication()

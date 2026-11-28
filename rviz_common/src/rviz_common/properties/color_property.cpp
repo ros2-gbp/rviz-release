@@ -70,7 +70,7 @@ bool ColorProperty::setColor(const QColor & new_color)
 
 bool ColorProperty::setValue(const QVariant & new_value)
 {
-  if (new_value.typeId() == QMetaType::QColor) {
+  if (new_value.type() == QVariant::Color) {
     return setColor(new_value.value<QColor>());
   }
 

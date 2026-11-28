@@ -41,8 +41,6 @@
 #include <QKeyEvent>  // NOLINT: cpplint cannot handle include order here
 #include <QString>  // NOLINT: cpplint cannot handle include order here
 
-#include "rclcpp/node.hpp"
-
 #include "rviz_rendering/render_window.hpp"
 
 #include "rviz_common/display_context.hpp"
@@ -194,7 +192,7 @@ void ViewController::activate()
   onActivate();
 }
 
-void ViewController::update(std::chrono::nanoseconds dt, std::chrono::nanoseconds ros_dt)
+void ViewController::update(float dt, float ros_dt)
 {
   (void) dt;
   (void) ros_dt;

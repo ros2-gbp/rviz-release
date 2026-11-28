@@ -37,7 +37,6 @@
 #include <mutex>
 #include <set>
 #include <string>
-#include <unordered_map>
 #include <vector>
 #include <utility>
 
@@ -90,7 +89,7 @@ typedef std::pair<std::string, int32_t> MarkerID;
  * \class MarkerCommon
  * Common code shared by MarkerDisplay and MarkerArrayDisplay
  */
-class RVIZ_DEFAULT_PLUGINS_MARKER_PUBLIC MarkerCommon
+class RVIZ_DEFAULT_PLUGINS_PUBLIC MarkerCommon
 {
 public:
   explicit MarkerCommon(rviz_common::Display * display);
@@ -99,19 +98,19 @@ public:
   void initialize(rviz_common::DisplayContext * context, Ogre::SceneNode * scene_node);
   void load(const rviz_common::Config & config);
 
-  void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt);
+  void update(float wall_dt, float ros_dt);
 
-  void deleteMarker(const MarkerID & id);
+  void deleteMarker(MarkerID id);
 
   /** @brief Add a new message to the queue, will be drawn on the next update(). */
-  void addMessage(const visualization_msgs::msg::Marker::ConstSharedPtr & marker);
-  void addMessage(const visualization_msgs::msg::MarkerArray::ConstSharedPtr & array);
+  void addMessage(visualization_msgs::msg::Marker::ConstSharedPtr marker);
+  void addMessage(visualization_msgs::msg::MarkerArray::ConstSharedPtr array);
 
   /**
    * \brief Processes a marker message
    * @param message The message to process
    */
-  void processMessage(const visualization_msgs::msg::Marker::ConstSharedPtr & message);
+  void processMessage(visualization_msgs::msg::Marker::ConstSharedPtr message);
 
   /**
    * \brief Removes all the markers
@@ -121,14 +120,12 @@ public:
   /** @brief Delete all known markers to this plugin, regardless of id or namespace **/
   void deleteAllMarkers();
 
-  void setMarkerStatus(const MarkerID & id, StatusLevel level, const std::string & text);
-  void deleteMarkerStatus(const MarkerID & id);
+  void setMarkerStatus(MarkerID id, StatusLevel level, const std::string & text);
+  void deleteMarkerStatus(MarkerID id);
 
   resource_retriever::Retriever * getResourceRetriever();
 
 private:
-  /** @brief Change the visibility for all markers in the given namespace. */
-  void setVisibilityForMarkersInNamespace(const std::string & ns, bool visible);
   /** @brief Delete all the markers within the given namespace. */
   void deleteMarkersInNamespace(const std::string & ns);
 
@@ -136,12 +133,12 @@ private:
    * \brief Processes an "Add" marker message
    * @param message The message to process
    */
-  void processAdd(const visualization_msgs::msg::Marker::ConstSharedPtr & message);
+  void processAdd(visualization_msgs::msg::Marker::ConstSharedPtr message);
   /**
    * \brief Processes a "Delete" marker message
    * @param message The message to process
    */
-  void processDelete(const visualization_msgs::msg::Marker::ConstSharedPtr & message);
+  void processDelete(visualization_msgs::msg::Marker::ConstSharedPtr message);
 
   typedef std::vector<visualization_msgs::msg::Marker::ConstSharedPtr> V_MarkerMessage;
   V_MarkerMessage takeSnapshotOfMessageQueue();
@@ -157,16 +154,11 @@ private:
   void configureMarker(
     const visualization_msgs::msg::Marker::ConstSharedPtr & message, MarkerBasePtr & marker);
 
-  /// Remove a single MarkerID from the namespace reverse index.
-  void removeFromNamespaceIndex(const MarkerID & id);
-
   typedef std::map<MarkerID, MarkerBasePtr> M_IDToMarker;
   typedef std::set<MarkerBasePtr> S_MarkerBase;
   M_IDToMarker markers_;                  ///< Map of marker id to the marker info structure
   S_MarkerBase markers_with_expiration_;
   S_MarkerBase frame_locked_markers_;
-  /// Reverse index: namespace string -> all MarkerIDs in that namespace.
-  std::unordered_map<std::string, std::vector<MarkerID>> ns_to_ids_;
   ///< Marker message queue.  Messages are added to this as they are received, and then processed
   ///< in our update() function
   V_MarkerMessage message_queue_;
@@ -175,7 +167,7 @@ private:
   typedef QHash<QString, MarkerNamespace *> M_Namespace;
   M_Namespace namespaces_;
 
-  rviz_common::properties::BoolProperty * namespaces_category_;
+  rviz_common::properties::Property * namespaces_category_;
 
   typedef std::map<QString, bool> M_EnabledState;
   M_EnabledState namespace_config_enabled_state_;
@@ -188,15 +180,12 @@ private:
 
   resource_retriever::Retriever retriever_;
 
-  bool all_namespaces_enabled_ = true;
-
   friend class MarkerNamespace;
 };
 
 /** @brief Manager of a single marker namespace.  Keeps a hash from
  * marker IDs to MarkerBasePtr, and creates or destroys them when necessary. */
-class RVIZ_DEFAULT_PLUGINS_MARKER_PUBLIC MarkerNamespace
-  : public rviz_common::properties::BoolProperty
+class RVIZ_DEFAULT_PLUGINS_PUBLIC MarkerNamespace : public rviz_common::properties::BoolProperty
 {
   Q_OBJECT
 

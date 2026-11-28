@@ -93,7 +93,7 @@ typedef std::shared_ptr<PointCloudTransformer> PointCloudTransformerPtr;
 
 typedef std::vector<std::string> V_string;
 
-struct RVIZ_DEFAULT_PLUGINS_POINTCLOUD_PUBLIC CloudInfo
+struct RVIZ_DEFAULT_PLUGINS_PUBLIC CloudInfo
 {
   CloudInfo();
   ~CloudInfo();
@@ -128,7 +128,7 @@ struct RVIZ_DEFAULT_PLUGINS_POINTCLOUD_PUBLIC CloudInfo
  * If you set the channel's name to "rgb", it will interpret the channel as an integer rgb value, with r, g and b
  * all being 8 bits.
  */
-class RVIZ_DEFAULT_PLUGINS_POINTCLOUD_PUBLIC PointCloudCommon : public QObject
+class RVIZ_DEFAULT_PLUGINS_PUBLIC PointCloudCommon : public QObject
 {
   Q_OBJECT
 
@@ -145,7 +145,7 @@ public:
   void initialize(rviz_common::DisplayContext * context, Ogre::SceneNode * scene_node);
 
   void reset();
-  void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt);
+  void update(float wall_dt, float ros_dt);
 
   void addMessage(sensor_msgs::msg::PointCloud::ConstSharedPtr cloud);
   void addMessage(sensor_msgs::msg::PointCloud2::ConstSharedPtr cloud);
@@ -199,8 +199,8 @@ private:
 
   void loadTransformers();
   void loadTransformer(
-    const PointCloudTransformerPtr & trans,
-    const std::string & name,
+    PointCloudTransformerPtr trans,
+    std::string name,
     const std::string & lookup_name);
 
   float getSelectionBoxSize();
@@ -225,7 +225,7 @@ private:
   void removeObsoleteCloudInfos();
 
   bool cloudInfoIsDecayed(
-    const CloudInfoPtr & cloud_info, float point_decay_time, const rclcpp::Time & now);
+    CloudInfoPtr cloud_info, float point_decay_time, const rclcpp::Time & now);
 
   D_CloudInfo cloud_infos_;
 

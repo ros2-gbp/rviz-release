@@ -32,11 +32,10 @@
 #include "rviz_common/ros_integration/ros_client_abstraction.hpp"
 
 #include <memory>
-#include <stdexcept>
+#include <mutex>
 #include <string>
 
-#include "rclcpp/node_options.hpp"
-#include "rclcpp/utilities.hpp"
+#include "rclcpp/rclcpp.hpp"
 
 #include "rviz_common/ros_integration/ros_node_abstraction.hpp"
 
@@ -59,12 +58,12 @@ RosClientAbstraction::init(int argc, char ** argv, const std::string & name, boo
     throw std::runtime_error("'anonymous_name' feature not implemented");
     // final_name = <the full anonymous node name>;
   }
+  // TODO(wjwwood): this will throw on repeated calls, maybe avoid that?
+  rclcpp::init(argc, argv);
   if (rviz_ros_node_ && rviz_ros_node_->get_node_name() == final_name) {
     // TODO(wjwwood): make a better exception type rather than using std::runtime_error.
     throw std::runtime_error("Node with name " + final_name + " already exists.");
   }
-  // TODO(wjwwood): this will throw on repeated calls, maybe avoid that?
-  rclcpp::init(argc, argv);
   rviz_ros_node_ = std::make_shared<RosNodeAbstraction>(final_name, options_);
   return rviz_ros_node_;
 }

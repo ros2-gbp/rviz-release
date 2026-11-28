@@ -102,11 +102,7 @@ public:
   virtual void deactivate() = 0;
 
   /// Called periodically, typically at 30Hz.
-  /**
-   * \param wall_dt Wall-clock time since the last time the update list was run through.
-   * \param ros_dt ROS time since the last time the update list was run through.
-   */
-  virtual void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt);
+  virtual void update(float wall_dt, float ros_dt);
 
   enum
   {
@@ -202,7 +198,7 @@ protected:
   /**
    * This is called by Tool::initialize().
    */
-  virtual void onInitialize();
+  virtual void onInitialize() {}
 
   Ogre::SceneManager * scene_manager_;
   DisplayContext * context_;

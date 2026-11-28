@@ -32,8 +32,10 @@
 #ifndef RVIZ_COMMON__RENDER_PANEL_HPP_
 #define RVIZ_COMMON__RENDER_PANEL_HPP_
 
+#include <map>
 #include <memory>
 #include <mutex>
+#include <vector>
 
 #include <OgreVector.h>
 
@@ -116,9 +118,6 @@ public:
   // virtual void sceneManagerDestroyed(Ogre::SceneManager * source);
 
 protected:
-  /// Forward key presses received by the native render window to this widget.
-  bool eventFilter(QObject * watched, QEvent * event) override;
-
   /// Called when any mouse event happens inside the render window.
   void onRenderWindowMouseEvents(QMouseEvent * event);
 
@@ -175,9 +174,12 @@ protected:
   QGridLayout * layout_;
 
 private Q_SLOTS:
+  void sendMouseMoveEvent();
   void onContextMenuHide();
 
 private:
+  QTimer * fake_mouse_move_event_timer_;
+
   // TODO(wjwwood): I think this can be stored in rviz_rendering::RenderWindowImpl
   /// A default camera created in initialize().
   // Ogre::Camera * default_camera_;

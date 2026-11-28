@@ -85,12 +85,11 @@ void FixedOrientationOrthoViewController::reset()
 void FixedOrientationOrthoViewController::handleMouseEvent(rviz_common::ViewportMouseEvent & event)
 {
   if (event.shift()) {
-    setStatus(QStringLiteral("<b>Left-Click:</b> Move X/Y."));
+    setStatus("<b>Left-Click:</b> Move X/Y.");
   } else {
     setStatus(
-      QStringLiteral(
-        "<b>Left-Click:</b> Rotate.  <b>Middle-Click:</b> Move X/Y. "
-        " <b>Right-Click:</b> Zoom.  <b>Shift:</b> More options."));
+      "<b>Left-Click:</b> Rotate.  <b>Middle-Click:</b> Move X/Y. "
+      " <b>Right-Click:</b> Zoom.  <b>Shift:</b> More options.");
   }
 
   int32_t diff_x = 0;
@@ -162,9 +161,7 @@ void FixedOrientationOrthoViewController::mimic(ViewController * source_view)
   }
 }
 
-void FixedOrientationOrthoViewController::update(
-  std::chrono::nanoseconds dt,
-  std::chrono::nanoseconds ros_dt)
+void FixedOrientationOrthoViewController::update(float dt, float ros_dt)
 {
   FramePositionTrackingViewController::update(dt, ros_dt);
   updateCamera();

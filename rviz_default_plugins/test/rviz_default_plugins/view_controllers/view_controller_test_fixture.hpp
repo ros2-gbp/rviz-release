@@ -80,8 +80,7 @@ public:
     Qt::MouseButton button, Qt::KeyboardModifiers modifiers = Qt::NoModifier)
   {
     auto mouseEvent = new QMouseEvent(
-      QMouseEvent::MouseMove, QPointF(to_x, to_y), QPointF(to_x, to_y), Qt::LeftButton, button,
-      modifiers);
+      QMouseEvent::MouseMove, QPointF(to_x, to_y), Qt::LeftButton, button, modifiers);
     return {render_panel_.get(), mouseEvent, from_x, from_y};
   }
 
@@ -100,6 +99,7 @@ public:
   rviz_common::ViewportMouseEvent generateMouseWheelEvent(int delta)
   {
     auto point = QPointF();
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 14, 0))
     auto global_point = QPointF();
     auto pixel_delta = QPoint();
     auto angle_delta = QPoint(0, delta);
@@ -112,6 +112,10 @@ public:
       Qt::NoModifier,
       Qt::NoScrollPhase,
       false);
+#else
+    auto mouseEvent = new QWheelEvent(
+      point, delta, Qt::NoButton, Qt::NoModifier);
+#endif
     return {render_panel_.get(), mouseEvent, 0, 0};
   }
 
@@ -130,8 +134,7 @@ private:
   rviz_common::ViewportMouseEvent generateMouseEvent(
     int x, int y, QMouseEvent::Type type, Qt::MouseButton button, Qt::KeyboardModifiers modifiers)
   {
-    auto mouseEvent = new QMouseEvent(type, QPointF(x, y), QPointF(x, y), button, button,
-      modifiers);
+    auto mouseEvent = new QMouseEvent(type, QPointF(x, y), button, button, modifiers);
     return {render_panel_.get(), mouseEvent, x, y};
   }
 

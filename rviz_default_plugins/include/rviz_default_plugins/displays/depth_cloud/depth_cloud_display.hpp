@@ -32,8 +32,10 @@
 #define RVIZ_DEFAULT_PLUGINS__DISPLAYS__DEPTH_CLOUD__DEPTH_CLOUD_DISPLAY_HPP_
 
 #ifndef Q_MOC_RUN
-#include <OgreQuaternion.h>
-#include <OgreVector.h>
+#include <QObject>  // NOLINT: cpplint cannot handle the include order here
+#include <Ogre.h>
+
+#include <tf2_ros/message_filter.h>
 
 #include <memory>
 #include <mutex>
@@ -46,10 +48,6 @@
 
 #include <image_transport/image_transport.hpp>
 #include <image_transport/subscriber_filter.hpp>
-
-#include "rclcpp/qos.hpp"
-#include "rclcpp/subscription.hpp"
-#include "rclcpp/time.hpp"
 
 #include <rviz_common/depth_cloud_mld.hpp>
 #include <rviz_common/display.hpp>
@@ -67,12 +65,11 @@
 
 #include <sensor_msgs/msg/image.hpp>
 #include <sensor_msgs/msg/camera_info.hpp>
-
-#include <tf2_ros/message_filter.hpp>
 #endif
 
 #include "rviz_default_plugins/visibility_control.hpp"
 
+#include <QMap>  // NOLINT: cpplint cannot handle the include order here
 #include <QString>  // NOLINT: cpplint cannot handle the include order here
 
 namespace rviz_default_plugins
@@ -84,7 +81,7 @@ namespace displays
  * \class DepthCloudDisplay
  *
  */
-class RVIZ_DEFAULT_PLUGINS_IMAGE_PUBLIC DepthCloudDisplay : public rviz_common::Display
+class RVIZ_DEFAULT_PLUGINS_PUBLIC DepthCloudDisplay : public rviz_common::Display
 {
   Q_OBJECT
 
@@ -95,14 +92,14 @@ public:
   void onInitialize() override;
 
   // Overrides from Display
-  void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt) override;
+  void update(float wall_dt, float ros_dt) override;
   void reset() override;
   void setTopic(const QString & topic, const QString & datatype) override;
 
   void processDepthMessage(const sensor_msgs::msg::Image::ConstSharedPtr msg);
   void processMessage(
-    const sensor_msgs::msg::Image::ConstSharedPtr & depth_msg,
-    const sensor_msgs::msg::Image::ConstSharedPtr & rgb_msg);
+    const sensor_msgs::msg::Image::ConstSharedPtr depth_msg,
+    const sensor_msgs::msg::Image::ConstSharedPtr rgb_msg);
 
 protected Q_SLOTS:
   void updateQueueSize();
@@ -168,7 +165,7 @@ protected:
 
   // RVIZ properties
   rviz_common::properties::EditableEnumProperty * reliability_policy_property_;
-  rclcpp::QoS qos_profile_;
+  rmw_qos_profile_t qos_profile_;
   rviz_common::properties::Property * topic_filter_property_;
   rviz_common::properties::IntProperty * queue_size_property_;
   rviz_common::properties::BoolProperty * use_auto_size_property_;

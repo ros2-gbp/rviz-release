@@ -66,7 +66,7 @@ namespace displays
  * If you set the channel's name to "rgb", it will interpret the channel as an integer rgb value, with r, g and b
  * all being 8 bits.
  */
-class RVIZ_DEFAULT_PLUGINS_POINTCLOUD_PUBLIC PointCloudDisplay : public
+class RVIZ_DEFAULT_PLUGINS_PUBLIC PointCloudDisplay : public
   rviz_common::MessageFilterDisplay<sensor_msgs::msg::PointCloud>
 {
 public:
@@ -74,7 +74,7 @@ public:
 
   void reset() override;
 
-  void update(std::chrono::nanoseconds wall_dt, std::chrono::nanoseconds ros_dt) override;
+  void update(float wall_dt, float ros_dt) override;
 
   void onDisable() override;
 

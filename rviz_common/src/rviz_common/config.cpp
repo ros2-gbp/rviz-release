@@ -224,9 +224,7 @@ bool Config::mapGetValue(const QString & key, QVariant * value_out) const
 bool Config::mapGetInt(const QString & key, int * value_out) const
 {
   QVariant v;
-  if (mapGetValue(key,
-      &v) && (v.typeId() == QMetaType::Int || v.typeId() == QMetaType::QString))
-  {
+  if (mapGetValue(key, &v) && (v.type() == QVariant::Int || v.type() == QVariant::String)) {
     bool ok;
     int i = v.toInt(&ok);
     if (ok) {
@@ -242,9 +240,9 @@ bool Config::mapGetFloat(const QString & key, float * value_out) const
   QVariant v;
   if (
     mapGetValue(key, &v) &&
-    (v.typeId() == QMetaType::Float ||
-    v.typeId() == QMetaType::Double ||
-    v.typeId() == QMetaType::QString))
+    (static_cast<int>(v.type()) == static_cast<int>(QMetaType::Float) ||
+    v.type() == QVariant::Double ||
+    v.type() == QVariant::String))
   {
     bool ok;
     float f = v.toFloat(&ok);
@@ -271,9 +269,7 @@ bool Config::mapGetBool(const QString & key, bool * value_out) const
   }
 
   QVariant v;
-  if (mapGetValue(key,
-      &v) && (v.typeId() == QMetaType::Bool || v.typeId() == QMetaType::QString))
-  {
+  if (mapGetValue(key, &v) && (v.type() == QVariant::Bool || v.type() == QVariant::String)) {
     *value_out = v.toBool();
     return true;
   }
@@ -283,7 +279,7 @@ bool Config::mapGetBool(const QString & key, bool * value_out) const
 bool Config::mapGetString(const QString & key, QString * value_out) const
 {
   QVariant v;
-  if (mapGetValue(key, &v) && v.typeId() == QMetaType::QString) {
+  if (mapGetValue(key, &v) && v.type() == QVariant::String) {
     *value_out = v.toString();
     return true;
   }
@@ -293,7 +289,7 @@ bool Config::mapGetString(const QString & key, QString * value_out) const
 void Config::makeValid()
 {
   if (node_ == nullptr) {
-    node_ = std::make_shared<Node>();
+    node_.reset(new Node());
   }
 }
 

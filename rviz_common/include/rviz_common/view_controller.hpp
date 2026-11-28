@@ -127,7 +127,7 @@ public:
   /**
    * Override with code that needs to run repeatedly.
    */
-  virtual void update(std::chrono::nanoseconds dt, std::chrono::nanoseconds ros_dt);
+  virtual void update(float dt, float ros_dt);
 
   /// Called when mouse events are fired.
   virtual void handleMouseEvent(ViewportMouseEvent & evt);
