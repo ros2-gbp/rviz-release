@@ -2,6 +2,9 @@
 Changelog for package rviz_rendering
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+15.0.17 (2026-11-28)
+--------------------
+
 15.0.16 (2026-11-24)
 --------------------
 * addPoints(vector&&) overload (`#1863 <https://github.com/ros2/rviz/issues/1863>`_) (`#1923 <https://github.com/ros2/rviz/issues/1923>`_)
