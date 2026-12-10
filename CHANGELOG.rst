@@ -2,6 +2,9 @@
 Changelog for package rviz_common
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+15.3.2 (2026-12-09)
+-------------------
+
 15.3.1 (2026-11-30)
 -------------------
 * Fix out-of-bounds reads in DepthCloud display (`#1942 <https://github.com/ros2/rviz/issues/1942>`_) (`#1957 <https://github.com/ros2/rviz/issues/1957>`_)
