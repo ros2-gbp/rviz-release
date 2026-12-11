@@ -1,3 +1,33 @@
+## rviz (rolling) - 17.1.0-1
+
+The packages in the `rviz` repository were released into the `rolling` distro by running `/usr/bin/bloom-release --rosdistro rolling rviz --override-release-repository-push-url https://github.com/ros2-gbp/rviz-release.git -y --no-web` on `Fri, 11 Dec 2026 16:34:54 -0000`
+
+These packages were released:
+- `rviz2`
+- `rviz_common`
+- `rviz_default_plugins`
+- `rviz_ogre_vendor`
+- `rviz_rendering`
+- `rviz_rendering_tests`
+- `rviz_visual_testing_framework`
+
+Version of package(s) in repository `rviz`:
+
+- upstream repository: https://github.com/ros2/rviz.git
+- release repository: https://github.com/ros2-gbp/rviz-release.git
+- rosdistro version: `17.0.0-1`
+- old version: `17.0.0-1`
+- new version: `17.1.0-1`
+
+Versions of tools used:
+
+- bloom version: `0.14.4`
+- catkin_pkg version: `1.1.1`
+- rosdep version: `0.27.0`
+- rosdistro version: `1.1.0`
+- vcstools version: `0.1.42`
+
+
 ## rviz (lyrical) - 15.3.2-1
 
 The packages in the `rviz` repository were released into the `lyrical` distro by running `/usr/bin/bloom-release --rosdistro lyrical --track lyrical -y --no-web --override-release-repository-push-url https://github.com/ros2-gbp/rviz-release.git rviz` on `Thu, 10 Dec 2026 04:17:54 -0000`
