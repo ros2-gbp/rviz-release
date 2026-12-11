@@ -1,4 +1,4 @@
-From 492f4df3de5904336aee7190fdc2e28842b07c7a Mon Sep 17 00:00:00 2001
+From 632a8fe6bc4f3a3ddf685b1bf6d8c8aa690fcd8b Mon Sep 17 00:00:00 2001
 From: Scott K Logan <logans@cottsay.net>
 Date: Mon, 27 Apr 2026 14:50:36 -0500
 Subject: [PATCH] Allow absolute RPATH to be set on rviz2 executable
@@ -11,7 +11,7 @@ bit of refactoring.
  1 file changed, 2 insertions(+)
 
 diff --git a/rpm/ros-rolling-rviz2.spec b/rpm/ros-rolling-rviz2.spec
-index 63044a11b..c3be4ed26 100644
+index 60cdba0f4..e5e4da335 100644
 --- a/rpm/ros-rolling-rviz2.spec
 +++ b/rpm/ros-rolling-rviz2.spec
 @@ -14,6 +14,8 @@ Source0:        %{name}-%{version}.tar.gz
@@ -24,5 +24,5 @@ index 63044a11b..c3be4ed26 100644
  
  %description
 -- 
-2.43.0
+2.53.0
 
