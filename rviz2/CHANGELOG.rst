@@ -2,31 +2,47 @@
 Changelog for package rviz2
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-15.3.2 (2026-12-09)
+17.1.0 (2026-12-11)
 -------------------
+* Remove ROS 1 remnants (`#1964 <https://github.com/ros2/rviz/issues/1964>`_)
+  Remove the leftovers from the ROS 1 to ROS 2 transition:
+  - The rviz1_to_rviz2.py config conversion script, its test, and the
+  test configs that only fed that test.
+  - The send_lots_of_points_node test tool, which nothing uses.
+  - The ROS 1 to ROS 2 plugin migration guide.
+  - The rviz2 dependencies that were only needed by the above.
+  - ROS 1 wording in a TODO and commented-out ROS 1 includes in
+  rviz_common.
+  Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com>
+* Contributors: Chris Lalancette
 
-15.3.1 (2026-11-30)
+17.0.0 (2026-11-24)
 -------------------
+* Remove ROS 1 leftovers (`#1930 <https://github.com/ros2/rviz/issues/1930>`_)
+* Contributors: Alejandro Hernández Cordero
 
-15.3.0 (2026-11-24)
+16.0.4 (2026-10-09)
 -------------------
+* Granular includes and include what you use (`#1854 <https://github.com/ros2/rviz/issues/1854>`_)
+* Contributors: Alejandro Hernández Cordero
 
-15.2.7 (2026-10-09)
+16.0.3 (2026-09-02)
 -------------------
+* Removed Qt5 dependency (`#1847 <https://github.com/ros2/rviz/issues/1847>`_)
+* Contributors: Alejandro Hernández Cordero
 
-15.2.6 (2026-09-02)
+16.0.2 (2026-07-14)
 -------------------
+* use C++ 20 in default. (`#1810 <https://github.com/ros2/rviz/issues/1810>`_)
+* Contributors: Tomoya Fujita
 
-15.2.5 (2026-07-14)
+16.0.1 (2026-06-11)
 -------------------
+* Don't use windeployqt (`#1738 <https://github.com/ros2/rviz/issues/1738>`_)
+* Contributors: Shane Loretz
 
-15.2.4 (2026-06-12)
+16.0.0 (2026-05-06)
 -------------------
-
-15.2.3 (2026-05-16)
--------------------
-* Don't use windeployqt (`#1738 <https://github.com/ros2/rviz/issues/1738>`_) (`#1739 <https://github.com/ros2/rviz/issues/1739>`_)
-* Contributors: mergify[bot]
 
 15.2.2 (2026-04-24)
 -------------------
