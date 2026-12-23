@@ -1,4 +1,4 @@
-From adee9c5b31f59493da5f58a445f4d474d1d5f46a Mon Sep 17 00:00:00 2001
+From ceda90bd7319faf809792da8d2888e8e48124f5b Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Steven!=20Ragnaro=CC=88k?= <steven@nuclearsandwich.com>
 Date: Sat, 9 Mar 2024 17:52:35 -0800
 Subject: [PATCH] Restore clobbered dh_shlibdeps patches to debian/rules.
