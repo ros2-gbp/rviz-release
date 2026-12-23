@@ -32,10 +32,8 @@
 #ifndef RVIZ_COMMON__RENDER_PANEL_HPP_
 #define RVIZ_COMMON__RENDER_PANEL_HPP_
 
-#include <map>
 #include <memory>
 #include <mutex>
-#include <vector>
 
 #include <OgreVector.h>
 
@@ -77,6 +75,8 @@ public:
   /// Initialize the render panel.
   /**
     * This sets up the Camera for this widget.
+    * When use_main_scene is true, the manager's scene must outlive the panel.
+    * The panel owns the default camera and camera node it creates in that scene.
     */
   void initialize(DisplayContext * manager, bool use_main_scene = false);
   // void initialize(Ogre::SceneManager * scene_manager, DisplayContext * manager);
@@ -118,6 +118,9 @@ public:
   // virtual void sceneManagerDestroyed(Ogre::SceneManager * source);
 
 protected:
+  /// Forward key presses received by the native render window to this widget.
+  bool eventFilter(QObject * watched, QEvent * event) override;
+
   /// Called when any mouse event happens inside the render window.
   void onRenderWindowMouseEvents(QMouseEvent * event);
 
@@ -150,9 +153,9 @@ protected:
 
   /* End QWidget overrides. */
 
-  /// X position of the last mouse event.
+  /// X position of the last mouse or wheel event in device pixels.
   int mouse_x_;
-  /// Y position of the last mouse event.
+  /// Y position of the last mouse or wheel event in device pixels.
   int mouse_y_;
 
   DisplayContext * context_;

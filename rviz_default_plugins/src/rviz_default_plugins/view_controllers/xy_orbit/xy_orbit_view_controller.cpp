@@ -31,6 +31,7 @@
 
 #include "rviz_default_plugins/view_controllers/xy_orbit/xy_orbit_view_controller.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <utility>
 
@@ -58,6 +59,8 @@ void XYOrbitViewController::onInitialize()
 {
   OrbitViewController::onInitialize();
   focal_shape_->setColor(0.0f, 1.0f, 1.0f, 0.5f);
+  // Moves the focal point off the XY plane this controller keeps it on.
+  navigate_at_cursor_property_->hide();
 }
 
 void XYOrbitViewController::mimic(ViewController * source_view)
@@ -127,23 +130,17 @@ void XYOrbitViewController::lookAt(const Ogre::Vector3 & point)
   Ogre::Vector3 camera_position = camera_->getParentSceneNode()->getPosition();
   Ogre::Vector3 new_focal_point =
     target_scene_node_->getOrientation().Inverse() * (point - target_scene_node_->getPosition());
-  new_focal_point.z = 0;
+  // Preserve the current focal point Z value
+  new_focal_point.z = focal_point_property_->getVector().z;
   distance_property_->setFloat(new_focal_point.distance(camera_position));
   focal_point_property_->setVector(new_focal_point);
 
   calculatePitchYawFromPosition(camera_position);
 }
 
-void XYOrbitViewController::setShiftOrbitStatus()
-{
-  setStatus("<b>Left-Click:</b> Move X/Y.  <b>Right-Click:</b> Zoom.");
-}
-
 void XYOrbitViewController::moveFocalPoint(
   float distance, int32_t diff_x, int32_t diff_y, int32_t last_x, int32_t last_y)
 {
-  (void) distance;
-
   setCursor(MoveXY);
   int width = camera_->getViewport()->getActualWidth();
   int height = camera_->getViewport()->getActualHeight();
@@ -160,8 +157,8 @@ void XYOrbitViewController::moveFocalPoint(
     Ogre::Vector3 motion = last_intersect.second - intersect.second;
 
     // When dragging near the horizon, the motion can get out of control.
-    // This throttles it to an arbitrary limit per mouse event.
-    float motion_distance_limit = 1;  /*meter*/
+    // This throttles it per mouse event: at least 1 meter, growing with the camera distance.
+    const float motion_distance_limit = std::max(1.0f, 0.1f * distance);
     if (motion.length() > motion_distance_limit) {
       motion.normalise();
       motion *= motion_distance_limit;
@@ -189,16 +186,28 @@ std::pair<bool, Ogre::Vector3> XYOrbitViewController::intersectGroundPlane(Ogre:
 void XYOrbitViewController::handleRightClick(
   rviz_common::ViewportMouseEvent & event, float distance, int32_t diff_y)
 {
-  (void) event;
-  setCursor(Zoom);
-  zoom(-diff_y * 0.1f * (distance / 10.0f));
+  if (event.shift()) {
+    setCursor(MoveZ);
+    Ogre::Vector3 focal = focal_point_property_->getVector();
+    focal.z += diff_y * 0.001f * distance;
+    focal_point_property_->setVector(focal);
+  } else {
+    setCursor(Zoom);
+    zoom(-diff_y * 0.1f * (distance / 10.0f));
+  }
 }
 
 void XYOrbitViewController::handleWheelEvent(
   rviz_common::ViewportMouseEvent & event, float distance)
 {
   int diff = event.wheel_delta;
-  zoom(diff * 0.001f * distance);
+  if (event.shift()) {
+    Ogre::Vector3 focal = focal_point_property_->getVector();
+    focal.z += -diff * 0.001f * distance;
+    focal_point_property_->setVector(focal);
+  } else {
+    zoom(diff * 0.001f * distance);
+  }
 }
 
 void XYOrbitViewController::handleMouseEvent(rviz_common::ViewportMouseEvent & event)

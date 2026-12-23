@@ -39,7 +39,10 @@
 
 #include <QFont>  // NOLINT: cpplint cannot handle include order here
 #include <QKeyEvent>  // NOLINT: cpplint cannot handle include order here
+#include <QPointF>  // NOLINT: cpplint cannot handle include order here
 #include <QString>  // NOLINT: cpplint cannot handle include order here
+
+#include "rclcpp/node.hpp"
 
 #include "rviz_rendering/render_window.hpp"
 
@@ -194,24 +197,6 @@ void ViewController::activate()
 
 void ViewController::update(std::chrono::nanoseconds dt, std::chrono::nanoseconds ros_dt)
 {
-#if !defined(_WIN32)
-# pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-#else  // !defined(_WIN32)
-# pragma warning(push)
-# pragma warning(disable: 4996)
-#endif
-  update(dt.count(), ros_dt.count());
-// remove warning suppression
-#if !defined(_WIN32)
-# pragma GCC diagnostic pop
-#else  // !defined(_WIN32)
-# pragma warning(pop)
-#endif
-}
-
-void ViewController::update(float dt, float ros_dt)
-{
   (void) dt;
   (void) ros_dt;
 }
@@ -248,7 +233,11 @@ void ViewController::save(Config config) const
 void ViewController::handleKeyEvent(QKeyEvent * event, RenderPanel * panel)
 {
   if (event->key() == Qt::Key_F && context_->getViewPicker()) {
-    QPoint mouse_rel_panel = panel->mapFromGlobal(QCursor::pos());
+    // mapFromGlobal returns logical pixels, but the picker works in the viewport's
+    // device pixels, the same space ViewportMouseEvent delivers its coordinates in.
+    const qreal pixel_ratio = panel->getRenderWindow()->devicePixelRatio();
+    QPoint mouse_rel_panel =
+      (QPointF(panel->mapFromGlobal(QCursor::pos())) * pixel_ratio).toPoint();
     Ogre::Vector3 point_rel_world;  // output of get3DPoint().
     if (
       context_->getViewPicker()->get3DPoint(

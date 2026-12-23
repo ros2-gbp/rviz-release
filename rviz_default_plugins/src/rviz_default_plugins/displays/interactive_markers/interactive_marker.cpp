@@ -45,14 +45,19 @@
 #include <OgreRenderWindow.h>
 
 #include <QMenu>  // NOLINT: cpplint cannot handle the include order here
+#include <QPointF>  // NOLINT: cpplint cannot handle the include order here
 #include <QString>  // NOLINT: cpplint is unable to handle the include order here
 
 #include "interactive_markers/tools.hpp"
 
-#include "rclcpp/rclcpp.hpp"
+#include "geometry_msgs/msg/transform_stamped.hpp"
+#include "rclcpp/clock.hpp"
+#include "rclcpp/time.hpp"
 
 #include "rviz_common/display_context.hpp"
+#include "rviz_common/frame_manager_iface.hpp"
 #include "rviz_common/interaction/view_picker_iface.hpp"
+#include "rviz_common/logging.hpp"
 #include "rviz_common/render_panel.hpp"
 #include "rviz_rendering/geometry.hpp"
 #include "rviz_rendering/render_window.hpp"
@@ -71,7 +76,6 @@ InteractiveMarker::InteractiveMarker(
   pose_changed_(false),
   dragging_(false),
   pose_update_requested_(false),
-  heart_beat_t_(0),
   show_visual_aids_(false)
 {
   reference_node_ = scene_node->createChildSceneNode();
@@ -365,7 +369,11 @@ bool InteractiveMarker::handle3DCursorEvent(
       Ogre::Vector2 mouse_pos = rviz_rendering::project3DPointToViewportXY(
         rviz_rendering::RenderWindowOgreAdapter::getOgreViewport(event.panel->getRenderWindow()),
         cursor_pos);
-      QCursor::setPos(event.panel->mapToGlobal(QPoint(mouse_pos.x, mouse_pos.y)));
+      // The projection is in viewport (device) pixels; mapToGlobal expects logical ones.
+      const qreal pixel_ratio = event.panel->getRenderWindow()->devicePixelRatio();
+      QCursor::setPos(
+        event.panel->mapToGlobal(
+          (QPointF(QPoint(mouse_pos.x, mouse_pos.y)) / pixel_ratio).toPoint()));
       showMenu(event, control_name, three_d_point, valid_point);
       return true;
     }

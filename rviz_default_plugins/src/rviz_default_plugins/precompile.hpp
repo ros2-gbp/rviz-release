@@ -41,6 +41,7 @@
 
 #include <chrono>
 #include <memory>
+#include <format>  // NOLINT: cpplint is unable to handle the include order here
 
 #include <QCursor>  // NOLINT: cpplint is unable to handle the include order here
 #include <QIcon>  // NOLINT: cpplint is unable to handle the include order here

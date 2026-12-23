@@ -2,11 +2,9 @@ cmake_minimum_required(VERSION 3.10)
 
 project(rviz_common)
 
-# Default to C++17
-if(NOT CMAKE_CXX_STANDARD)
-  set(CMAKE_CXX_STANDARD 17)
-  set(CMAKE_CXX_STANDARD_REQUIRED ON)
-endif()
+# The C++ standard (C++20) is provided by ament_cmake_ros_core via the
+# ament_cmake_ros_core::ament_ros_defaults interface target, which is linked
+# PUBLIC into the rviz_common target below (and thus propagated to consumers).
 
 # Tests currently only run on OS X @ OSRF jenkins
 # Enable on Linux by providing a display, enable on Windows via EnableDisplayTests=True
@@ -38,24 +36,11 @@ if(CMAKE_VERSION VERSION_LESS 3.16)
 endif()
 
 find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_ros_core REQUIRED)
 # do find_package(rviz_ogre_vendor) first to make sure the custom OGRE is found
 find_package(rviz_ogre_vendor REQUIRED)
 
-# Avoid find_package(QT NAMES Qt6 Qt5 ...) due to CMake's default ascending path resolution
-find_package(Qt6 QUIET COMPONENTS Widgets)
-if(Qt6_FOUND)
-  set(QT_VERSION_MAJOR 6)
-else()
-  find_package(Qt5 REQUIRED COMPONENTS Widgets)
-  set(QT_VERSION_MAJOR 5)
-endif()
-set(QT_VERSION "${Qt${QT_VERSION_MAJOR}_VERSION}")
-if(${QT_VERSION} VERSION_LESS 5.15.0)
-  function(qt_wrap_cpp out)
-    qt5_wrap_cpp(_sources ${ARGN})
-    set("${out}" ${_sources} PARENT_SCOPE)
-  endfunction()
-endif()
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets)
 
 find_package(geometry_msgs REQUIRED)
 find_package(pluginlib REQUIRED)
@@ -69,7 +54,6 @@ find_package(TinyXML2 REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(message_filters REQUIRED)
-find_package(urdf REQUIRED)
 find_package(yaml_cpp_vendor REQUIRED)
 find_package(yaml-cpp REQUIRED)
 
@@ -153,7 +137,6 @@ set(rviz_common_headers_to_moc
   include/rviz_common/visualization_frame.hpp
   src/rviz_common/widget_geometry_change_detector.hpp
   include/rviz_common/ros_topic_display.hpp
-  include/rviz_common/ros_adapter_display.hpp
 )
 
 foreach(header "${rviz_common_headers_to_moc}")
@@ -224,10 +207,12 @@ set(rviz_common_source_files
   src/rviz_common/render_panel.cpp
   src/rviz_common/ros_integration/ros_client_abstraction.cpp
   src/rviz_common/ros_integration/ros_node_abstraction.cpp
+  src/rviz_common/ros_topic_display.cpp
   src/rviz_common/ros_topic_utils.cpp
   src/rviz_common/scaled_image_widget.cpp
   src/rviz_common/screenshot_dialog.cpp
   src/rviz_common/selection_panel.cpp
+  src/rviz_common/interaction/color_conversion.cpp
   src/rviz_common/interaction/handler_manager.cpp
   src/rviz_common/interaction/selection_handler.cpp
   src/rviz_common/interaction/selection_manager.cpp
@@ -236,6 +221,7 @@ set(rviz_common_source_files
   src/rviz_common/splash_screen.cpp
   src/rviz_common/time_panel.cpp
   src/rviz_common/transformation/identity_frame_transformer.cpp
+  src/rviz_common/transformation/tf2_helpers/tf2_conversion_helpers.cpp
   src/rviz_common/tool_manager.cpp
   src/rviz_common/tool_properties_panel.cpp
   src/rviz_common/tool.cpp
@@ -266,10 +252,11 @@ target_include_directories(rviz_common
 )
 
 target_link_libraries(rviz_common PUBLIC
+  ament_cmake_ros_core::ament_ros_defaults
   geometry_msgs::geometry_msgs
   message_filters::message_filters
   pluginlib::pluginlib
-  Qt${QT_VERSION_MAJOR}::Widgets
+  Qt6::Widgets
   rclcpp::rclcpp
   rviz_ogre_vendor::OgreMain
   rviz_ogre_vendor::OgreOverlay
@@ -304,10 +291,11 @@ if(RVIZ_COMMON_ENABLE_PCH)
 endif()
 
 ament_export_dependencies(
+  ament_cmake_ros_core
   geometry_msgs
   message_filters
   pluginlib
-  Qt${QT_VERSION_MAJOR}
+  Qt6
   rclcpp
   rviz_ogre_vendor
   rviz_rendering
@@ -319,10 +307,6 @@ ament_export_dependencies(
   yaml_cpp_vendor
   yaml-cpp
 )
-
-# Export old-style CMake variables
-ament_export_include_directories("include/${PROJECT_NAME}")
-ament_export_libraries(rviz_common)
 
 # Export modern CMake targets
 ament_export_targets(rviz_common)
@@ -390,12 +374,44 @@ if(BUILD_TESTING)
   target_link_libraries(test_support_objects PUBLIC
     rviz_common
     GTest::gmock
-    Qt${QT_VERSION_MAJOR}::Widgets
+    Qt6::Widgets
     rviz_ogre_vendor::OgreMain
     rviz_ogre_vendor::OgreOverlay
   )
 
   set(TEST_SUPPORT_OBJECTS $<TARGET_OBJECTS:test_support_objects>)
+
+  find_package(Qt6 REQUIRED COMPONENTS Test)
+  ament_add_gmock_executable(viewport_mouse_event_test test/viewport_mouse_event_test.cpp test/ogre_testing_environment.cpp)
+  if(TARGET viewport_mouse_event_test)
+    target_link_libraries(viewport_mouse_event_test rviz_common Qt6::Widgets Qt6::Test)
+    foreach(scale 1 1.25 1.5 2)
+      set(test_name viewport_mouse_event_test_${scale})
+      set(result_file "${AMENT_TEST_RESULTS_DIR}/${PROJECT_NAME}/${test_name}.gtest.xml")
+      ament_add_test(${test_name}
+        COMMAND "$<TARGET_FILE:viewport_mouse_event_test>" "--gtest_output=xml:${result_file}"
+        ENV "QT_SCALE_FACTOR=${scale}"
+        RESULT_FILE "${result_file}"
+        ${SKIP_DISPLAY_TESTS}
+      )
+      set_tests_properties(${test_name} PROPERTIES LABELS "gmock")
+    endforeach()
+  endif()
+
+  ament_add_gmock(render_panel_test
+    test/render_panel_test.cpp
+    ${TEST_SUPPORT_OBJECTS}
+    ${SKIP_DISPLAY_TESTS}
+  )
+  if(TARGET render_panel_test)
+    target_include_directories(render_panel_test PRIVATE test)
+    target_link_libraries(render_panel_test
+      rviz_common
+      rviz_ogre_vendor::OgreMain
+      rviz_ogre_vendor::OgreOverlay
+      Qt6::Widgets
+    )
+  endif()
 
   # Consolidate core tests
   ament_add_gmock(rviz_common_core_tests
@@ -403,6 +419,7 @@ if(BUILD_TESTING)
     test/uniform_string_stream_test.cpp
     test/property_test.cpp
     test/display_test.cpp
+    test/message_filter_display_test.cpp
     test/mock_display_group.cpp
     test/properties/qos_profile_property_test.cpp
     test/visualizer_app_test.cpp
@@ -418,7 +435,7 @@ if(BUILD_TESTING)
       rviz_common
       rviz_ogre_vendor::OgreMain
       rviz_ogre_vendor::OgreOverlay
-      Qt${QT_VERSION_MAJOR}::Widgets
+      Qt6::Widgets
       yaml-cpp::yaml-cpp
     )
   endif()
@@ -457,7 +474,10 @@ if(BUILD_TESTING)
   if(TARGET display_factory_test)
     target_compile_definitions(display_factory_test PUBLIC
       -D_TEST_PLUGIN_DESCRIPTIONS="${CMAKE_CURRENT_SOURCE_DIR}")
-    target_link_libraries(display_factory_test rviz_common Qt${QT_VERSION_MAJOR}::Widgets)
+    target_link_libraries(display_factory_test
+      rviz_common
+      Qt6::Widgets
+      tinyxml2::tinyxml2)
   endif()
 
   # Frame manager test (keeps its unique moc)

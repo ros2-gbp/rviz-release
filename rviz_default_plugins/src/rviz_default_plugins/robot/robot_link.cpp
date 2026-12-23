@@ -36,6 +36,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <OgreEntity.h>
@@ -57,6 +58,8 @@
 #include <gz/math/Pose3.hh>
 #include <gz/math/Quaternion.hh>
 #include <gz/math/Vector3.hh>
+
+#include "rclcpp/node.hpp"
 
 #include "resource_retriever/retriever.hpp"
 #include "resource_retriever_service_plugin/resource_retriever_service_plugin.hpp"
@@ -227,6 +230,7 @@ RobotLink::RobotLink(
 
   color_material_ =
     rviz_rendering::MaterialManager::createMaterialWithLighting(color_material_name);
+  owned_materials_.push_back(color_material_);
 
   resource_retriever::RetrieverVec plugins = resource_retriever::default_plugins();
   if (context_ != nullptr) {
@@ -235,7 +239,7 @@ RobotLink::RobotLink(
       plugins.push_back(std::make_shared<RosServiceResourceRetriever>(*node_ptr->get_raw_node()));
     }
   }
-  retriever_ = resource_retriever::Retriever(plugins);
+  retriever_ = resource_retriever::Retriever(std::move(plugins));
 
   // create the ogre objects to display
   if (visual) {
@@ -330,6 +334,7 @@ void RobotLink::createDescription(const urdf::LinkConstSharedPtr & link)
       desc << " child joint: ";
     }
 
+    child_joint_names_.reserve(link->child_joints.size());
     auto child_it = link->child_joints.begin();
     auto child_end = link->child_joints.end();
     for (; child_it != child_end; ++child_it) {
@@ -356,6 +361,10 @@ void RobotLink::createDescription(const urdf::LinkConstSharedPtr & link)
 
 RobotLink::~RobotLink()
 {
+  // The shapes destroy their own scene nodes, so delete them before their parents below.
+  delete mass_shape_;
+  delete inertia_shape_;
+
   for (auto & visual_mesh : visual_meshes_) {
     scene_manager_->destroyEntity(visual_mesh);
   }
@@ -364,6 +373,11 @@ RobotLink::~RobotLink()
     scene_manager_->destroyEntity(collision_mesh);
   }
 
+  // destroySceneNode() only detaches children, so destroy the per-geometry offset nodes too.
+  visual_node_->removeAndDestroyAllChildren();
+  collision_node_->removeAndDestroyAllChildren();
+  mass_node_->removeAndDestroyAllChildren();
+  inertia_node_->removeAndDestroyAllChildren();
   scene_manager_->destroySceneNode(visual_node_);
   scene_manager_->destroySceneNode(collision_node_);
   scene_manager_->destroySceneNode(mass_node_);
@@ -371,6 +385,11 @@ RobotLink::~RobotLink()
 
   if (trail_) {
     scene_manager_->destroyRibbonTrail(trail_);
+  }
+
+  for (auto & material : owned_materials_) {
+    material->unload();
+    Ogre::MaterialManager::getSingleton().remove(material);
   }
 
   delete details_;
@@ -391,7 +410,7 @@ void RobotLink::addError(const char * format, ...)
   error.append(buffer);
 }
 
-const std::string RobotLink::getGeometryErrors() const
+const std::string & RobotLink::getGeometryErrors() const
 {
   return error;
 }
@@ -588,7 +607,7 @@ void RobotLink::setRenderQueueGroup(Ogre::uint8 group)
   for (auto child_node : visual_node_->getChildren()) {
     auto child = dynamic_cast<Ogre::SceneNode *>(child_node);
     if (child) {
-      auto attached_objects = child->getAttachedObjects();
+      const auto & attached_objects = child->getAttachedObjects();
       for (const auto & object : attached_objects) {
         object->setRenderQueueGroup(group);
       }
@@ -608,7 +627,7 @@ Ogre::Entity * RobotLink::createEntityForGeometryElement(
   const urdf::LinkConstSharedPtr & link,
   const urdf::Geometry & geom,
   const urdf::Pose & origin,
-  const std::string material_name,
+  const std::string & material_name,
   Ogre::SceneNode * scene_node)
 {
   Ogre::Entity * entity = nullptr;  // default in case nothing works.
@@ -749,6 +768,7 @@ void RobotLink::assignMaterialsToEntities(
       default_material_->getName() + "_" + std::to_string(material_count++) + "Robot";
 
     default_material_ = default_material_->clone(cloned_name);
+    owned_materials_.push_back(default_material_);
     default_material_name_ = default_material_->getName();
   }
 
@@ -771,6 +791,7 @@ void RobotLink::assignMaterialsToEntities(
         default_material_->getName() + "_" + std::to_string(material_count++) + "Robot";
 
       default_material_ = default_material_->clone(cloned_name);
+      owned_materials_.push_back(default_material_);
       default_material_name_ = default_material_->getName();
 
       sub->setMaterialName(default_material_name_);
@@ -780,7 +801,7 @@ void RobotLink::assignMaterialsToEntities(
       // this can go away
       std::string sub_cloned_name =
         sub_material_name + "_" + std::to_string(material_count++) + "Robot";
-      sub->getMaterial()->clone(sub_cloned_name);
+      owned_materials_.push_back(sub->getMaterial()->clone(sub_cloned_name));
       sub->setMaterialName(sub_cloned_name);
     }
 
@@ -789,7 +810,7 @@ void RobotLink::assignMaterialsToEntities(
 }
 
 Ogre::MaterialPtr RobotLink::getMaterialForLink(
-  const urdf::LinkConstSharedPtr & link, const std::string material_name)
+  const urdf::LinkConstSharedPtr & link, const std::string & material_name)
 {
   urdf::VisualSharedPtr visual = getVisualWithMaterial(link, material_name);
   if (!visual || !visual->material) {
@@ -801,6 +822,7 @@ Ogre::MaterialPtr RobotLink::getMaterialForLink(
 
   auto material_for_link =
     rviz_rendering::MaterialManager::createMaterialWithShadowsAndLighting(link_material_name);
+  owned_materials_.push_back(material_for_link);
 
   if (visual->material->texture_filename.empty()) {
     const urdf::Color & color = visual->material->color;

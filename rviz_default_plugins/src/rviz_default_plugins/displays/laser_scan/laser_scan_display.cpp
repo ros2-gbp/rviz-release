@@ -37,6 +37,7 @@
 
 #include "tf2_ros/buffer.hpp"
 
+#include "rviz_common/logging.hpp"
 #include "rviz_common/properties/int_property.hpp"
 #include "rviz_common/properties/status_property.hpp"
 #include "rviz_common/transformation/transformation_manager.hpp"
@@ -135,6 +136,13 @@ void LaserScanDisplay::onDisable()
 {
   MFDClass::onDisable();
   point_cloud_common_->onDisable();
+}
+
+void LaserScanDisplay::subscribe()
+{
+  MFDClass::subscribe();
+  // Subscribe resets the tf_filter_, so update filter_tolerance_ to reflect that.
+  filter_tolerance_ = rclcpp::Duration{0, 0};
 }
 
 }  // namespace displays

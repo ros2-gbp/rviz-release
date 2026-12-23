@@ -33,6 +33,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <format>  // NOLINT(build/include_order) cpplint predates C++20 headers
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -55,10 +56,11 @@
 #include <QKeyEvent>  // NOLINT: cpplint cannot handle include order here
 #include <QString>  // NOLINT: cpplint cannot handle include order here
 #include <QTimer>  // NOLINT: cpplint cannot handle include order here
-#include <QWindow>  // NOLINT: cpplint cannot handle include order here
 
 #include "rclcpp/clock.hpp"
+#include "rclcpp/node.hpp"
 #include "rclcpp/time.hpp"
+#include "rclcpp/executors/events_cbg_executor/events_cbg_executor.hpp"
 #include "rviz_rendering/material_manager.hpp"
 #include "rviz_rendering/render_window.hpp"
 
@@ -68,6 +70,7 @@
 #include "./displays_panel.hpp"
 #include "frame_manager.hpp"
 #include "rviz_common/load_resource.hpp"
+#include "rviz_common/logging.hpp"
 #include "rviz_common/properties/color_property.hpp"
 #include "rviz_common/properties/int_property.hpp"
 #include "rviz_common/properties/parse_color.hpp"
@@ -147,7 +150,7 @@ VisualizationManager::VisualizationManager(
   window_manager_(wm),
   clock_(clock),
   private_(new VisualizationManagerPrivate),
-  executor_(std::make_shared<rclcpp::executors::SingleThreadedExecutor>()),
+  executor_(std::make_shared<rclcpp::executors::EventsCBGExecutor>(rclcpp::ExecutorOptions(), 1)),
   rviz_ros_node_(ros_node_abstraction)
 {
   // visibility_bit_allocator_ is listed after default_visibility_bit_
@@ -372,14 +375,14 @@ void VisualizationManager::onUpdate()
 
   time_update_timer_ += wall_dt;
 
-  if (time_update_timer_ > std::chrono::nanoseconds(0)) {
+  if (time_update_timer_ > std::chrono::milliseconds(100)) {
     time_update_timer_ = std::chrono::nanoseconds(0);
     updateTime();
   }
 
   frame_update_timer_ += wall_dt;
 
-  if (frame_update_timer_ > std::chrono::nanoseconds(1)) {
+  if (frame_update_timer_ > std::chrono::seconds(1)) {
     frame_update_timer_ = std::chrono::nanoseconds(0);
     updateFrames();
   }
@@ -442,10 +445,9 @@ void VisualizationManager::updateFrames()
   std::string error;
   if (frame_manager_->frameHasProblems(getFixedFrame().toStdString(), error)) {
     if (!frame_manager_->anyTransformationDataAvailable()) {
-      std::stringstream ss;
-      ss << "No tf data.  Actual error: " << error;
       global_status_->setStatus(
-        StatusProperty::Warn, "Fixed Frame", QString::fromStdString(ss.str()));
+        StatusProperty::Warn, "Fixed Frame",
+        QString::fromStdString(std::format("No tf data.  Actual error: {}", error)));
     } else {
       global_status_->setStatus(
         StatusProperty::Error, "Fixed Frame", QString::fromStdString(error));
@@ -613,16 +615,8 @@ void VisualizationManager::handleMouseEvent(const ViewportMouseEvent & vme)
 
   int flags = 0;
   if (current_tool) {
+    // Scaling the coordinates here again used to apply the device pixel ratio twice.
     ViewportMouseEvent _vme = vme;
-
-    QWindow * window = vme.panel->windowHandle();
-    if (window) {
-      double pixel_ratio = window->devicePixelRatio();
-      _vme.x = static_cast<int>(pixel_ratio * _vme.x);
-      _vme.y = static_cast<int>(pixel_ratio * _vme.y);
-      _vme.last_x = static_cast<int>(pixel_ratio * _vme.last_x);
-      _vme.last_y = static_cast<int>(pixel_ratio * _vme.last_y);
-    }
 
     flags = current_tool->processMouseEvent(_vme);
     vme.panel->setCursor(current_tool->getCursor());

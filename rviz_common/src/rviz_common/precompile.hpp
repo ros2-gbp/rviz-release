@@ -45,6 +45,7 @@
 #define RVIZ_COMMON__PRECOMPILE_HPP_
 
 #include <chrono>
+#include <format>  // NOLINT: cpplint is unable to handle the include order here
 #include <functional>
 #include <memory>
 #include <string>
